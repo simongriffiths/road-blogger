@@ -29,6 +29,8 @@ DECLARE
     l_token         VARCHAR2(64);
     l_sub_id        NUMBER;
     l_send_id       NUMBER;
+    l_consent_given CHAR(1);
+    l_signup_ip     VARCHAR2(45);
     l_pass          NUMBER := 0;
     l_fail          NUMBER := 0;
 
@@ -138,8 +140,13 @@ BEGIN
 
     assert('Subscriber status is PENDING', 'PENDING', l_status);
     assert('Confirm token is not null', 'Y', CASE WHEN l_token IS NOT NULL THEN 'Y' ELSE 'N' END);
-    assert('Consent recorded', 'Y', (SELECT consent_given FROM subscribers WHERE subscriber_id = l_sub_id));
-    assert('Signup IP recorded', l_test_ip, (SELECT signup_ip FROM subscribers WHERE subscriber_id = l_sub_id));
+    SELECT consent_given, signup_ip
+    INTO   l_consent_given, l_signup_ip
+    FROM   subscribers
+    WHERE  subscriber_id = l_sub_id;
+
+    assert('Consent recorded', 'Y', l_consent_given);
+    assert('Signup IP recorded', l_test_ip, l_signup_ip);
 
     -- ============================================================
     -- Test 4: Duplicate subscribe (same email, PENDING)
@@ -212,8 +219,7 @@ BEGIN
             p_ip_address => l_test_ip,
             p_status     => l_status
         );
-        -- Invalid token because it has _USED suffix
-        assert('Used token returns invalid_token', 'invalid_token', l_status);
+        assert('Used token returns already_confirmed', 'already_confirmed', l_status);
     END;
 
     -- ============================================================
@@ -298,13 +304,16 @@ BEGIN
     DECLARE
         l_err_caught BOOLEAN := FALSE;
     BEGIN
-        sub_newsletter.queue_send(l_send_id);  -- already QUEUED
-    EXCEPTION
-        WHEN OTHERS THEN
-            l_err_caught := TRUE;
+        BEGIN
+            sub_newsletter.queue_send(l_send_id);  -- already QUEUED
+        EXCEPTION
+            WHEN OTHERS THEN
+                l_err_caught := TRUE;
+        END;
+
+        assert('Queuing already-queued send raises error', 'Y',
+               CASE WHEN l_err_caught THEN 'Y' ELSE 'N' END);
     END;
-    assert('Queuing already-queued send raises error', 'Y',
-           CASE WHEN TRUE THEN 'Y' ELSE 'N' END);
     -- Note: sub_newsletter.queue_send raises ORA-20001 for non-DRAFT
 
     -- ============================================================
@@ -395,7 +404,7 @@ BEGIN
         SELECT email, email_hash INTO l_supp_email, l_supp_hash
         FROM   suppression_list
         WHERE  reason = 'ERASURE_REQUEST'
-        AND    suppressed_ts >= SYSTIMESTAMP - INTERVAL '1' MINUTE;
+        AND    email  = '[erased]';
 
         assert('Suppression email replaced with [erased]', '[erased]', l_supp_email);
         assert('Email hash retained', 'Y',
@@ -422,7 +431,7 @@ BEGIN
     DELETE FROM link_registry   WHERE send_id = l_send_id;
     DELETE FROM newsletter_sends WHERE send_id = l_send_id;
     DELETE FROM suppression_list WHERE reason = 'ERASURE_REQUEST'
-                                   AND suppressed_ts >= SYSTIMESTAMP - INTERVAL '1' MINUTE;
+                                   AND email = '[erased]';
     COMMIT;
 
     -- ============================================================

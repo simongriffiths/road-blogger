@@ -194,8 +194,8 @@ CREATE OR REPLACE PACKAGE BODY sub_api AS
         SET    status       = 'ACTIVE',
                confirm_ts   = SYSTIMESTAMP,
                confirm_ip   = p_ip_address,
-               -- Invalidate confirm token — single use
-               confirm_token = generate_token() || '_USED',
+               -- Invalidate confirm token while staying inside the 64-char column.
+               confirm_token = SUBSTR(generate_token(), 1, 59) || '_USED',
                updated_ts   = SYSTIMESTAMP
         WHERE  subscriber_id = l_sub_id;
 

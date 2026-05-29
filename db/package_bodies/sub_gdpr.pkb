@@ -81,15 +81,15 @@ CREATE OR REPLACE PACKAGE BODY sub_gdpr AS
         SET    subscriber_id = NULL
         WHERE  subscriber_id = l_sub_id;
 
-        -- Delete the subscriber row — all PII removed
-        DELETE FROM subscribers
-        WHERE  subscriber_id = l_sub_id;
-
-        -- Remove raw email from suppression list now subscriber row is gone
-        -- Retain only the hash
+        -- Remove raw email from suppression list before deleting the subscriber row.
+        -- The FK is ON DELETE SET NULL, so waiting until after DELETE loses the match.
         UPDATE suppression_list
         SET    email         = '[erased]',
                subscriber_id = NULL
+        WHERE  subscriber_id = l_sub_id;
+
+        -- Delete the subscriber row — all PII removed
+        DELETE FROM subscribers
         WHERE  subscriber_id = l_sub_id;
 
         COMMIT;
