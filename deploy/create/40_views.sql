@@ -5,3 +5,7 @@ prompt === deploy views ===
 @db/views/v_active_subscribers.create.sql
 @db/views/v_send_summary.create.sql
 @db/views/v_subscriber_growth.create.sql
+@db/views/v_analytics_daily_views.create.sql
+@db/views/v_analytics_top_pages.create.sql
+@db/views/v_analytics_referrers.create.sql
+@db/views/v_analytics_countries.create.sql

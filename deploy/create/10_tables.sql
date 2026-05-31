@@ -3,6 +3,7 @@ whenever sqlerror exit sql.sqlcode rollback
 
 prompt === deploy tables ===
 @db/tables/ui_assets.create.sql
+@db/tables/analytics_events.sql
 @db/tables/subscribers.sql
 @db/tables/suppression_list.sql
 @db/tables/rate_limit_log.sql

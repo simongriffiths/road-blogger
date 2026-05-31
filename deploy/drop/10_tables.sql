@@ -15,6 +15,7 @@ begin
        'RATE_LIMIT_LOG',
        'SUPPRESSION_LIST',
        'SUBSCRIBERS',
+       'ANALYTICS_EVENTS',
        'UI_ASSETS'
      )
      order by case table_name
@@ -26,7 +27,8 @@ begin
        when 'RATE_LIMIT_LOG' then 6
        when 'SUPPRESSION_LIST' then 7
        when 'SUBSCRIBERS' then 8
-       when 'UI_ASSETS' then 9
+       when 'ANALYTICS_EVENTS' then 9
+       when 'UI_ASSETS' then 10
      end
   ) loop
     execute immediate 'drop table ' || dbms_assert.simple_sql_name(t.table_name) || ' cascade constraints purge';

@@ -4,6 +4,9 @@ whenever sqlerror exit sql.sqlcode rollback
 prompt === deploy indexes ===
 @db/indexes/uq_subscribers_email.create.sql
 @db/indexes/uq_suppression_email.create.sql
+@db/indexes/idx_analytics_events_ts.create.sql
+@db/indexes/idx_analytics_events_path_ts.create.sql
+@db/indexes/idx_analytics_events_country_ts.create.sql
 @db/indexes/idx_subscribers_status.create.sql
 @db/indexes/idx_subscribers_confirm_token.create.sql
 @db/indexes/idx_subscribers_unsub_token.create.sql
