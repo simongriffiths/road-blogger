@@ -15,14 +15,15 @@ Work through this list in order before switching DNS for simongriffiths.io.
   ```sql
   SELECT object_name, status FROM user_objects
   WHERE object_type = 'PACKAGE BODY'
-  AND   object_name IN ('SUB_API','SUB_EMAIL','SUB_NEWSLETTER','SUB_GDPR')
+  AND   object_name IN ('SUB_API','SUB_EMAIL','SUB_NEWSLETTER','SUB_GDPR','BLOG_ANALYTICS')
   ORDER BY object_name;
   ```
   All should show `VALID`.
 
 ### Test Script
 
-- [ ] Run `tests/test_subscriber_module.sql` — all 15 tests pass
+- [ ] Run `test/contract/subscriber_module.sql` — all tests pass
+- [ ] Run `test/contract/analytics_module.sql` — all tests pass
 - [ ] If any fail, resolve before proceeding
 
 ### ORDS Endpoints
@@ -32,7 +33,7 @@ Work through this list in order before switching DNS for simongriffiths.io.
   SELECT name, status FROM user_ords_modules
   ORDER BY name;
   ```
-  Expected: `admin`, `subscriber`, `tracker` — all `PUBLISHED`.
+  Expected: `admin`, `analytics`, `subscriber`, `tracker`, `blog.ui` — all `PUBLISHED`.
 
 - [ ] Test subscribe endpoint manually (curl or browser fetch):
   ```bash
@@ -47,6 +48,18 @@ Work through this list in order before switching DNS for simongriffiths.io.
 - [ ] Test unsubscribe endpoint with valid token from DB
 - [ ] Test tracking pixel returns 1x1 GIF (check Content-Type: image/gif)
 - [ ] Test click redirect returns 302 to correct URL
+- [ ] Test analytics endpoint returns 204:
+  ```bash
+  curl -i -X POST https://[YOUR_ORDS_URL]/ords/blog/analytics/pageview \
+    -H "Content-Type: text/plain" \
+    -H "Origin: https://yourdomain.com" \
+    -d '{"path":"/test","title":"Test","event_ts":"2026-01-01T00:00:00.000Z"}'
+  ```
+  Expected: HTTP 204, no response body.
+- [ ] Verify analytics row inserted:
+  ```sql
+  SELECT COUNT(*) FROM analytics_events WHERE page_path = '/test';
+  ```
 
 ### Scheduler Jobs
 
@@ -76,6 +89,8 @@ Work through this list in order before switching DNS for simongriffiths.io.
   FETCH FIRST 10 ROWS ONLY;
   ```
 
+- [ ] When transactional email queue is implemented, verify `JOB_PROCESS_EMAIL_QUEUE` exists and failed attempts remain visible in `EMAIL_QUEUE`.
+
 ### Email Delivery
 
 - [ ] OCI Email Delivery enabled in tenancy home region
@@ -84,7 +99,10 @@ Work through this list in order before switching DNS for simongriffiths.io.
 - [ ] DKIM record added to sending domain DNS
 - [ ] DMARC record added to sending domain DNS (recommended)
 - [ ] ACL grant confirmed (`oci_email_prereqs.sql` run as ADMIN)
-- [ ] `OCI_SMTP` credential object created
+- [ ] SMTP credentials configured through the chosen install-time configuration path
+- [ ] Confirmation emails are queued asynchronously before production cutover, not sent synchronously in the public subscribe request
+- [ ] Subscribe request creates a pending email queue row
+- [ ] Missing SMTP credentials produce visible failed queue rows in dev/test
 - [ ] Send a test confirmation email manually:
   ```sql
   -- Insert a test PENDING subscriber directly, then:
@@ -101,8 +119,11 @@ Work through this list in order before switching DNS for simongriffiths.io.
 ### Hugo Integration
 
 - [ ] Subscribe form partial included in at least one Hugo layout
+- [ ] Analytics partial included in the public base layout
 - [ ] `subscribe.js` present in `static/js/`
+- [ ] `analytics.js` present in `static/js/`
 - [ ] ORDS endpoint URL in `subscribe.js` matches deployed schema path
+- [ ] Analytics endpoint URL in `analytics.js` matches deployed schema path
 - [ ] Form submits successfully on deployed site
 - [ ] Success message displays inline (no page redirect)
 - [ ] `/subscribe/confirmed` page renders correctly for all `?result=` values
@@ -118,14 +139,18 @@ Work through this list in order before switching DNS for simongriffiths.io.
 
 - [ ] Admin endpoints return 401 when accessed without authentication
 - [ ] Public endpoints (`/subscriber/*`, `/tracker/*`) accessible without auth
+- [ ] Public analytics endpoint (`/analytics/pageview`) accepts only the configured site origin when an `Origin` header is supplied
 - [ ] Honeypot verified working (manual test above)
 - [ ] Suppression list check verified — suppressed email returns ok, no record created
+- [ ] Cloudflare cache bypass rule exists for `/ords/blog/analytics/*`
+- [ ] Public GET pages and static assets retain their intended cache policy
 
 ### GDPR
 
 - [ ] Erasure flow tested end-to-end (manual or via test script)
 - [ ] Consent record query returns expected fields
 - [ ] Privacy policy live and linked from subscribe form
+- [ ] Privacy policy describes public page analytics and confirms no cookies or login identity are used
 - [ ] Unsubscribe link present in all outbound emails
 
 ---
@@ -207,6 +232,12 @@ SELECT job_name, status, error#, TO_CHAR(req_start_date,'DD-MON HH24:MI') AS run
 FROM   user_scheduler_job_run_details
 ORDER BY req_start_date DESC
 FETCH FIRST 20 ROWS ONLY;
+
+-- Public page analytics
+SELECT * FROM v_analytics_daily_views ORDER BY view_date_utc DESC;
+SELECT * FROM v_analytics_top_pages ORDER BY view_count DESC FETCH FIRST 20 ROWS ONLY;
+SELECT * FROM v_analytics_referrers ORDER BY view_count DESC FETCH FIRST 20 ROWS ONLY;
+SELECT * FROM v_analytics_countries ORDER BY view_count DESC;
 
 -- Packages compilation status
 SELECT object_name, status, last_ddl_time

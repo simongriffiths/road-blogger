@@ -10,6 +10,8 @@ POST /ords/blog/analytics/pageview
 
 It returns `204 No Content`. Insert failures are intentionally swallowed so page rendering and navigation are never coupled to analytics availability.
 
+When an `Origin` header is supplied, the handler only accepts the configured site origin. The current placeholder is `https://yourdomain.com`; replace it with the real public origin before production.
+
 ## Privacy
 
 - No cookies.

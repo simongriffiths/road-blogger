@@ -25,6 +25,8 @@ SEND_RECIPIENTS ◄────────────────────�
      │
      └──► CLICK_EVENTS ◄── LINK_REGISTRY
                            (send_id + link_token)
+
+ANALYTICS_EVENTS  (standalone public page analytics)
 ```
 
 ---
@@ -96,6 +98,31 @@ WHERE ip_address = :ip
 AND   attempt_ts > SYSTIMESTAMP - INTERVAL '1' HOUR
 ```
 Max 3 attempts per IP per hour before silent discard.
+
+---
+
+### EMAIL_QUEUE (planned)
+Transactional email work queue. This is planned for confirmation emails and other short transactional messages so public ORDS requests do not block on SMTP.
+
+| Column | Type | Notes |
+|---|---|---|
+| email_queue_id | NUMBER | PK |
+| email_type | VARCHAR2(40) | CONFIRM_SUBSCRIPTION / UNSUBSCRIBE_ACK |
+| subscriber_id | NUMBER | FK -> SUBSCRIBERS |
+| status | VARCHAR2(20) | PENDING / IN_PROGRESS / SENT / FAILED |
+| attempt_count | NUMBER | Retry count |
+| next_attempt_ts | TIMESTAMP | Scheduler eligibility timestamp |
+| last_attempt_ts | TIMESTAMP | Most recent attempt |
+| sent_ts | TIMESTAMP | Set on successful delivery |
+| last_error | VARCHAR2(1000) | Last SMTP/package failure detail |
+| created_ts | TIMESTAMP | Queue insertion timestamp |
+| updated_ts | TIMESTAMP | Last state change timestamp |
+
+**Key design decisions:**
+- Subscribe requests should insert a queue row and return quickly, rather than sending SMTP synchronously in the ORDS request.
+- A recurring DBMS_SCHEDULER job should process small batches of pending queue rows.
+- Failed attempts should remain visible for admin review and retry.
+- SMTP credentials missing in dev/test should result in observable FAILED queue rows, not hidden request latency.
 
 ---
 
@@ -193,6 +220,37 @@ Link click events. Primary engagement metric.
 
 ---
 
+### ANALYTICS_EVENTS
+Append-only public page analytics. This table is independent of subscribers and newsletter tracking.
+
+| Column | Type | Notes |
+|---|---|---|
+| event_id | NUMBER | PK, identity |
+| event_ts | TIMESTAMP WITH TIME ZONE | Server receipt timestamp |
+| client_event_ts | VARCHAR2(64) | Client-side ISO timestamp as supplied |
+| page_path | VARCHAR2(2000) | Path and query string |
+| page_title | VARCHAR2(500) | Browser document title |
+| referrer | VARCHAR2(2000) | Browser referrer |
+| language | VARCHAR2(64) | Browser language or Accept-Language fallback |
+| screen_width | NUMBER | Browser-reported screen width |
+| screen_height | NUMBER | Browser-reported screen height |
+| timezone | VARCHAR2(100) | Browser timezone name |
+| user_agent | VARCHAR2(1000) | Request user agent |
+| request_ip | VARCHAR2(45) | Best available request IP |
+| cf_connecting_ip | VARCHAR2(45) | Cloudflare connecting IP when available |
+| cf_ipcountry | VARCHAR2(2) | Cloudflare country code when available |
+| cf_ray | VARCHAR2(100) | Cloudflare ray id when available |
+| x_forwarded_for | VARCHAR2(1000) | Forwarded chain when available |
+| origin | VARCHAR2(2000) | Browser Origin header when supplied |
+
+**Key design decisions:**
+- No cookies, browser storage, login dependency, or subscriber linkage.
+- Page rendering never depends on the analytics endpoint.
+- Inserts are best-effort; missing events are acceptable.
+- Cloudflare cache must bypass `/ords/blog/analytics/*`, while public GET pages can remain cached.
+
+---
+
 ## Views
 
 | View | Purpose |
@@ -200,6 +258,10 @@ Link click events. Primary engagement metric.
 | V_ACTIVE_SUBSCRIBERS | Active subscribers eligible for sends |
 | V_SEND_SUMMARY | Per-send analytics rollup (opens, clicks, unsubscribes, rates) |
 | V_SUBSCRIBER_GROWTH | Active subscriber count at each send date — growth chart data |
+| V_ANALYTICS_DAILY_VIEWS | Public pageview counts by UTC day |
+| V_ANALYTICS_TOP_PAGES | Public pageview counts by path |
+| V_ANALYTICS_REFERRERS | Public pageview counts by referrer |
+| V_ANALYTICS_COUNTRIES | Public pageview counts by Cloudflare country code |
 
 ---
 
@@ -210,6 +272,7 @@ Link click events. Primary engagement metric.
 | JOB_PURGE_PENDING_SUBSCRIBERS | Nightly | Delete PENDING records older than 30 days |
 | JOB_PURGE_RATE_LIMIT_LOG | Nightly | Delete rate_limit_log records older than 24 hours |
 | JOB_PROCESS_SEND_QUEUE | Every 15 min | Dispatch up to N emails from QUEUED sends (daily cap: 90) |
+| JOB_PROCESS_EMAIL_QUEUE | Planned, every 1-2 min | Dispatch queued transactional emails outside public ORDS requests |
 
 ---
 

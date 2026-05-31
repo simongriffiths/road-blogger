@@ -8,6 +8,7 @@ It is intended to be moved out into its own Git repository. This folder contains
 - ORDS-hosted UI asset delivery for a React admin application
 - a normalized first pass of the blog subscriber/newsletter database module
 - public ORDS endpoints for subscription lifecycle and tracking
+- a lightweight public page analytics module
 - a placeholder React admin app for the future M5 build
 - Hugo integration assets for a public subscribe form
 
@@ -59,6 +60,7 @@ Keep ROAD framework mechanics generic, but let ROAD Blogger own product decision
 
 - public subscriber lifecycle endpoints
 - newsletter send queue and tracking
+- static-page analytics collection
 - Hugo/blog integration
 - protected admin API
 - React admin UI
