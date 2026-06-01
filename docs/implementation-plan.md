@@ -181,20 +181,20 @@ Gate:
 
 ## Phase 11: End-To-End Validation
 
-- [ ] Static site can call subscribe endpoint.
-- [ ] Confirmation email is queued and processed.
-- [ ] Confirm link works.
-- [ ] Unsubscribe link works.
-- [ ] Analytics event is recorded.
-- [ ] Hugo content is indexed.
-- [ ] Search returns expected result.
-- [ ] Admin/status endpoints report expected state.
+- [x] Static site can call subscribe endpoint.
+- [x] Confirmation email is queued and processed.
+- [x] Confirm link works.
+- [x] Unsubscribe link works.
+- [x] Analytics event is recorded.
+- [x] Hugo content is indexed.
+- [x] Search returns expected result.
+- [x] Admin/status endpoints report expected state.
 - [ ] Dynamic paths bypass front-door cache.
 - [ ] Public site still renders without ADB availability.
 
 Gate:
 
-- [ ] MVP is ready for a real static-site integration trial.
+- [~] MVP is ready for a real static-site integration trial.
 
 ## Open Decisions
 
@@ -210,4 +210,4 @@ These are tracked in more detail in `docs/open-decisions.md`.
 
 ## Current Next Step
 
-Start Phase 11 end-to-end validation.
+Validate front-door cache bypass rules and static-host behaviour with the real hosted site.
