@@ -1,112 +1,129 @@
--- ============================================================
--- Blog Analytics Module Contract Test
--- ============================================================
+set serveroutput on size unlimited
+set feedback off
 
-SET SERVEROUTPUT ON SIZE UNLIMITED
-SET FEEDBACK OFF
+alter session disable parallel dml;
+alter session disable parallel query;
 
-DECLARE
-    l_pass  NUMBER := 0;
-    l_fail  NUMBER := 0;
+declare
+  l_pass number := 0;
+  l_fail number := 0;
+  l_old_origins clob;
+  l_had_origins varchar2(1) := 'N';
 
-    PROCEDURE assert (
-        p_test     IN VARCHAR2,
-        p_expected IN VARCHAR2,
-        p_actual   IN VARCHAR2
-    ) IS
-    BEGIN
-        IF NVL(p_actual, '<<NULL>>') = p_expected THEN
-            DBMS_OUTPUT.PUT_LINE('  PASS: ' || p_test);
-            l_pass := l_pass + 1;
-        ELSE
-            DBMS_OUTPUT.PUT_LINE('  FAIL: ' || p_test);
-            DBMS_OUTPUT.PUT_LINE('        Expected: ' || p_expected);
-            DBMS_OUTPUT.PUT_LINE('        Actual:   ' || NVL(p_actual, '<<NULL>>'));
-            l_fail := l_fail + 1;
-        END IF;
-    END assert;
+  procedure assert(
+    p_test     in varchar2,
+    p_expected in varchar2,
+    p_actual   in varchar2
+  ) is
+  begin
+    if nvl(p_actual, '<<NULL>>') = p_expected then
+      dbms_output.put_line('  PASS: ' || p_test);
+      l_pass := l_pass + 1;
+    else
+      dbms_output.put_line('  FAIL: ' || p_test);
+      dbms_output.put_line('        Expected: ' || p_expected);
+      dbms_output.put_line('        Actual:   ' || nvl(p_actual, '<<NULL>>'));
+      l_fail := l_fail + 1;
+    end if;
+  end assert;
 
-BEGIN
-    DELETE FROM analytics_events WHERE page_path LIKE '/analytics-test%';
-    COMMIT;
+  procedure restore_config is
+  begin
+    if l_had_origins = 'Y' then
+      app_config_api.set_value('ALLOWED_ORIGINS', l_old_origins);
+    else
+      delete from app_config where config_key = 'ALLOWED_ORIGINS';
+    end if;
+    commit;
+  end restore_config;
+begin
+  dbms_output.put_line('-- ANALYTICS Contract --');
 
-    assert(
-        'Configured origin is allowed',
-        'https://yourdomain.com',
-        blog_analytics.cors_origin('https://yourdomain.com')
-    );
+  l_old_origins := app_config_api.get_clob('ALLOWED_ORIGINS');
+  if l_old_origins is not null then
+    l_had_origins := 'Y';
+  end if;
 
-    assert(
-        'Unexpected origin is not allowed',
-        'Y',
-        CASE WHEN blog_analytics.cors_origin('https://evil.example') IS NULL THEN 'Y' ELSE 'N' END
-    );
+  app_config_api.set_value('ALLOWED_ORIGINS', '["https://example.com"]');
 
-    blog_analytics.record_pageview(
-        p_body             => '{"path":"/analytics-test","title":"Analytics Test","referrer":"https://referrer.example/","language":"en-GB","screen_width":1280,"screen_height":720,"timezone":"Europe/London","event_ts":"2026-01-01T00:00:00.000Z"}',
-        p_user_agent       => 'analytics-contract-test',
-        p_remote_addr      => '192.0.2.1',
-        p_cf_connecting_ip => '198.51.100.1',
-        p_cf_ipcountry     => 'gb',
-        p_cf_ray           => 'contract-ray',
-        p_x_forwarded_for  => '198.51.100.1, 203.0.113.1',
-        p_origin           => 'https://yourdomain.com',
-        p_accept_language  => 'en-GB,en;q=0.9'
-    );
+  delete from analytics_events where page_path like '/analytics-test%';
+  commit;
 
-    DECLARE
-        l_count NUMBER;
-        l_ip    VARCHAR2(45);
-        l_cc    VARCHAR2(2);
-    BEGIN
-        SELECT COUNT(*), MAX(request_ip), MAX(cf_ipcountry)
-        INTO   l_count, l_ip, l_cc
-        FROM   analytics_events
-        WHERE  page_path = '/analytics-test';
+  assert(
+    'Configured origin is allowed',
+    'https://example.com',
+    blog_analytics_api.cors_origin('https://example.com')
+  );
 
-        assert('Pageview event inserted', '1', TO_CHAR(l_count));
-        assert('Cloudflare IP preferred', '198.51.100.1', l_ip);
-        assert('Country normalized uppercase', 'GB', l_cc);
-    END;
+  assert(
+    'Unexpected origin is not allowed',
+    'Y',
+    case when blog_analytics_api.cors_origin('https://evil.example') is null then 'Y' else 'N' end
+  );
 
-    DECLARE l_count NUMBER; BEGIN
-        SELECT view_count INTO l_count
-        FROM   v_analytics_top_pages
-        WHERE  page_path = '/analytics-test';
-        assert('Top pages view includes test page', '1', TO_CHAR(l_count));
-    END;
+  blog_analytics_api.record_pageview(
+    p_body             => '{"path":"/analytics-test","title":"Analytics Test","referrer":"https://referrer.example/","language":"en-GB","screen_width":1280,"screen_height":720,"timezone":"Europe/London","event_ts":"2026-01-01T00:00:00.000Z"}',
+    p_user_agent       => 'analytics-contract-test',
+    p_remote_addr      => '192.0.2.1',
+    p_cf_connecting_ip => '198.51.100.1',
+    p_cf_ipcountry     => 'gb',
+    p_cf_ray           => 'contract-ray',
+    p_x_forwarded_for  => '198.51.100.1, 203.0.113.1',
+    p_origin           => 'https://example.com',
+    p_accept_language  => 'en-GB,en;q=0.9'
+  );
 
-    DECLARE l_count NUMBER; BEGIN
-        SELECT view_count INTO l_count
-        FROM   v_analytics_referrers
-        WHERE  referrer = 'https://referrer.example/';
-        assert('Referrers view includes test referrer', '1', TO_CHAR(l_count));
-    END;
+  declare
+    l_count number;
+    l_ip varchar2(45);
+    l_cc varchar2(2);
+  begin
+    select count(*), max(request_ip), max(cf_ipcountry)
+      into l_count, l_ip, l_cc
+      from analytics_events
+     where page_path = '/analytics-test';
 
-    DECLARE l_count NUMBER; BEGIN
-        SELECT view_count INTO l_count
-        FROM   v_analytics_countries
-        WHERE  country_code = 'GB';
-        assert('Countries view includes test country', '1', TO_CHAR(l_count));
-    END;
+    assert('Pageview event inserted', '1', to_char(l_count));
+    assert('Cloudflare IP preferred', '198.51.100.1', l_ip);
+    assert('Country normalized uppercase', 'GB', l_cc);
+  end;
 
-    DELETE FROM analytics_events WHERE page_path LIKE '/analytics-test%';
-    COMMIT;
+  declare l_count number; begin
+    select view_count into l_count
+      from v_analytics_top_pages
+     where page_path = '/analytics-test';
+    assert('Top pages view includes test page', '1', to_char(l_count));
+  end;
 
-    DBMS_OUTPUT.PUT_LINE('');
-    DBMS_OUTPUT.PUT_LINE('============================================================');
-    DBMS_OUTPUT.PUT_LINE('ANALYTICS TEST SUMMARY');
-    DBMS_OUTPUT.PUT_LINE('  Passed: ' || l_pass);
-    DBMS_OUTPUT.PUT_LINE('  Failed: ' || l_fail);
-    DBMS_OUTPUT.PUT_LINE('  Total:  ' || (l_pass + l_fail));
+  declare l_count number; begin
+    select view_count into l_count
+      from v_analytics_referrers
+     where referrer = 'https://referrer.example/';
+    assert('Referrers view includes test referrer', '1', to_char(l_count));
+  end;
 
-    IF l_fail = 0 THEN
-        DBMS_OUTPUT.PUT_LINE('  Result: ALL TESTS PASSED');
-    ELSE
-        DBMS_OUTPUT.PUT_LINE('  Result: FAILURES DETECTED');
-        RAISE_APPLICATION_ERROR(-20000, 'Analytics contract test failed');
-    END IF;
+  declare l_count number; begin
+    select view_count into l_count
+      from v_analytics_countries
+     where country_code = 'GB';
+    assert('Countries view includes test country', '1', to_char(l_count));
+  end;
 
-    DBMS_OUTPUT.PUT_LINE('============================================================');
-END;
+  delete from analytics_events where page_path like '/analytics-test%';
+  restore_config;
+
+  dbms_output.put_line('');
+  dbms_output.put_line('ANALYTICS contract complete.');
+  dbms_output.put_line('Passed: ' || l_pass);
+  dbms_output.put_line('Failed: ' || l_fail);
+
+  if l_fail > 0 then
+    raise_application_error(-20999, 'ANALYTICS contract failed.');
+  end if;
+exception
+  when others then
+    delete from analytics_events where page_path like '/analytics-test%';
+    restore_config;
+    raise;
+end;
 /

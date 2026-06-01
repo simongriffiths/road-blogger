@@ -2,20 +2,6 @@ whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
 begin
-  ords.enable_schema(
-    p_enabled             => true,
-    p_schema              => user,
-    p_url_mapping_type    => 'BASE_PATH',
-    p_url_mapping_pattern => 'blog',
-    p_auto_rest_auth      => false
-  );
-exception
-  when others then
-    null;
-end;
-/
-
-begin
   ords.delete_module(p_module_name => 'blog.ui');
 exception
   when others then

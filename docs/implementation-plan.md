@@ -1,0 +1,200 @@
+# ROAD Blogger Implementation Plan
+
+## Purpose
+
+This document tracks the current MVP build plan and progress.
+
+The plan reflects the 2026-06-01 decisions:
+
+- public website files are hosted outside ADB
+- ROAD Blogger is an ADB/ORDS service layer
+- development target is the Free ADB tenancy
+- deployable analytics work from the earlier build has been backed out
+- semantic search over Hugo Markdown content is part of the MVP
+
+## Progress Legend
+
+```text
+[ ] Not started
+[~] In progress
+[x] Complete
+[!] Blocked or needs decision
+```
+
+## Phase 1: Free ADB Environment
+
+- [x] Run read-only admin preflight with `road_blogger_free_admin`.
+- [x] Confirm no ORDS alias collision for `roadblogdev`.
+- [x] Create schema `ROAD_BLOGGER_FREE_DEV`.
+- [x] Enable ORDS alias `roadblogdev` for the new schema.
+- [x] Create SQLcl app connection `road_blogger_free_dev`.
+- [x] Verify app connection with `bin/verify-connection.sql`.
+- [x] Update `bin/run-sql.sh` dev mapping to the Free ADB app connection.
+- [x] Confirm deploy scripts run as the app schema, not admin.
+
+Gate:
+
+- [x] `dev` points to the Free ADB ROAD Blogger schema.
+- [x] Quorate schemas and ORDS config remain untouched.
+
+## Phase 2: Baseline Deploy Cleanup
+
+- [x] Back out earlier deployable analytics implementation.
+- [x] Remove analytics deployment wiring from create/drop scripts.
+- [x] Remove analytics endpoint test wiring.
+- [x] Run clean drop/create against the Free ADB dev schema.
+- [x] Run existing subscriber contract tests.
+- [x] Run endpoint runner where currently applicable.
+- [x] Confirm no deploy script references removed analytics objects.
+
+Gate:
+
+- [x] Current baseline deploys cleanly to `ROAD_BLOGGER_FREE_DEV`.
+
+## Phase 3: Site Configuration
+
+- [x] Add `APP_CONFIG` table.
+- [x] Add `APP_CONFIG_API` package.
+- [x] Add dev seed config.
+- [x] Store public base URL.
+- [x] Store ORDS site alias.
+- [x] Store allowed CORS origins.
+- [x] Store endpoint paths.
+- [x] Store email sender metadata.
+- [x] Store search embedding settings.
+- [x] Add SQL contract tests for config lookup and required values.
+
+Gate:
+
+- [x] Site-level config is deployable and test-covered. Business-package refactoring continues in Phase 4 and Phase 6.
+
+## Phase 4: Public Endpoint URL Refactor
+
+- [x] Refactor subscribe endpoint to target shallow path `/subscribe`.
+- [x] Refactor confirm endpoint to target shallow path `/confirm`.
+- [x] Refactor unsubscribe endpoint to target shallow path `/unsubscribe`.
+- [x] Decide whether to keep legacy compatibility aliases.
+- [x] Update Hugo subscribe integration.
+- [x] Update endpoint tests.
+- [x] Update API docs if implementation differs from `docs/api-contract.md`.
+
+Gate:
+
+- [x] Public subscriber lifecycle works through the shallow endpoint contract.
+
+## Phase 5: Transactional Email Queue
+
+- [x] Add `EMAIL_QUEUE` table.
+- [x] Add indexes for queue processing.
+- [x] Extend `sub_email` with enqueue and queue processing APIs.
+- [x] Change `sub_api.subscribe` to enqueue confirmation email.
+- [x] Ensure subscribe does not call SMTP synchronously.
+- [x] Add `JOB_PROCESS_EMAIL_QUEUE`.
+- [x] Add retry/failure handling.
+- [x] Add SQL contract tests.
+- [x] Add operational queries/status view.
+
+Gate:
+
+- [x] Subscribe returns quickly and creates a pending email queue row.
+- [x] Queue processor marks rows `SENT` or `FAILED` visibly.
+
+## Phase 6: Analytics Rebuild
+
+- [x] Recreate `ANALYTICS_EVENTS` for the revised model.
+- [x] Recreate analytics package using `APP_CONFIG` origins.
+- [x] Recreate `/analytics/pageview` ORDS endpoint.
+- [x] Add aggregate analytics views.
+- [x] Add reusable static-site JavaScript snippet.
+- [x] Add SQL contract tests.
+- [x] Add endpoint tests.
+- [x] Add CORS tests for allowed/disallowed origins.
+- [x] Add protected reporting endpoints over aggregate views.
+
+Gate:
+
+- [x] Analytics is best-effort, no-cookie, no-identity, and config-driven.
+
+## Phase 7: Semantic Site Search
+
+- [x] Verify Free ADB vector feature support.
+- [x] Confirm embedding provider/model.
+- [ ] Add `SITE_SEARCH_IMPORT_RUNS`.
+- [ ] Add `SITE_PAGES`.
+- [ ] Add `SITE_PAGE_CHUNKS`.
+- [ ] Add `site_search_api`.
+- [ ] Add chunking logic.
+- [ ] Add embedding generation.
+- [ ] Add vector index.
+- [ ] Add public `/search` endpoint.
+- [ ] Add SQL contract tests.
+- [ ] Add endpoint tests.
+
+Gate:
+
+- [ ] Search returns page-level results from indexed Hugo Markdown content.
+
+## Phase 8: Hugo Markdown Indexer
+
+- [ ] Create indexer script.
+- [ ] Parse front matter.
+- [ ] Skip drafts.
+- [ ] Skip future-dated content unless configured.
+- [ ] Derive canonical URL paths.
+- [ ] Normalize body text.
+- [ ] Compute stable content hashes.
+- [ ] Upload through generated SQL and `bin/run-sql.sh`.
+- [ ] Mark missing pages stale.
+- [ ] Add fixture-based tests.
+
+Gate:
+
+- [ ] Published Hugo content can be indexed without SQL*Loader or thick client dependencies.
+
+## Phase 9: Minimal Admin/Status
+
+- [ ] Decide admin authentication model.
+- [ ] Add `/api/status`.
+- [ ] Add `/api/subscribers/summary`.
+- [ ] Add `/api/email-queue/summary`.
+- [ ] Add `/api/analytics/daily`.
+- [ ] Add `/api/search/status`.
+- [ ] Add unauthenticated rejection tests.
+- [ ] Defer full admin UI until backend status APIs are stable.
+
+Gate:
+
+- [ ] Admin/status endpoints expose operational state and are protected.
+
+## Phase 10: End-To-End Validation
+
+- [ ] Static site can call subscribe endpoint.
+- [ ] Confirmation email is queued and processed.
+- [ ] Confirm link works.
+- [ ] Unsubscribe link works.
+- [ ] Analytics event is recorded.
+- [ ] Hugo content is indexed.
+- [ ] Search returns expected result.
+- [ ] Admin/status endpoints report expected state.
+- [ ] Dynamic paths bypass front-door cache.
+- [ ] Public site still renders without ADB availability.
+
+Gate:
+
+- [ ] MVP is ready for a real static-site integration trial.
+
+## Open Decisions
+
+These are tracked in more detail in `docs/open-decisions.md`.
+
+- [ ] Subscribe content type: `application/json` or `text/plain` JSON.
+- [ ] Short search query behaviour: empty result or `400`.
+- [ ] Admin auth model.
+- [ ] Embedding provider/model.
+- [ ] Vector index type and dimensions.
+- [ ] Legacy endpoint alias strategy.
+- [ ] First front-door/static-host routing provider.
+
+## Current Next Step
+
+Hold before starting Phase 7 semantic site search.

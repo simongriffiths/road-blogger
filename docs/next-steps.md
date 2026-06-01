@@ -1,34 +1,59 @@
 # ROAD Blogger Next Steps
 
-## First Validation Pass
+## Current Product Direction
 
-1. Move `road-blogger` to its own repository.
-2. Review `road.config` and decide whether `API_BASE_PATH=blog` is the right final ORDS base path.
-3. Run the drop/create deploy flow against a disposable `dev` schema.
-4. Fix compile and ORDS publication errors before adding new features.
-5. Run `test/contract/subscriber_module.sql`.
-6. Deploy the `blog_admin` placeholder through `bin/deploy-react.sh`.
-7. Run endpoint tests and convert failures into focused fixes.
-8. Set `ROAD_ORDS_HOST` and validate the analytics endpoint through hosted ADB ORDS.
+ROAD Blogger is now a service add-on for externally hosted static sites.
+
+The public website is expected to be hosted by GitHub Pages, Cloudflare Pages, OCI Object Storage static website hosting, or another static host. ROAD Blogger provides ADB/ORDS-backed services for subscribe/unsubscribe, transactional email, analytics, semantic search, and admin/status APIs.
+
+## Immediate Design Work
+
+1. Replace hardcoded endpoint paths and origins with per-site config.
+2. Decide the short internal ORDS base path for the current dev site.
+3. Document the front-door routing contract for clean public URLs.
+4. Decide whether the first public deployment uses same-origin front-door routing or direct cross-origin ORDS calls.
+5. Resolve open API contract decisions in `docs/api-contract.md`.
+
+## MVP Implementation Order
+
+1. Update documentation and tests to reflect external static-site hosting.
+2. Refactor public endpoint URL paths to use the site configuration contract.
+3. Change analytics and subscribe snippets to support configurable endpoints.
+4. Validate and rebuild analytics against the revised config model.
+5. Add semantic search data model and package API.
+6. Add Hugo Markdown indexing script using the existing SQLcl deployment pattern.
+7. Add public search endpoint.
+8. Add minimal admin/status APIs.
+9. Run full SQL contract and hosted endpoint validation.
 
 ## Known Work
 
-- Replace hardcoded domain values in `sub_email` and `sub_newsletter` with configuration stored in tables or install-time parameters.
-- Replace the analytics CORS placeholder origin with the real public site origin.
-- Configure Cloudflare to bypass cache for `/ords/blog/analytics/*`.
+- Replace hardcoded domain values in `sub_email`, `sub_newsletter`, subscribe snippets, and the future analytics package with `APP_CONFIG_API` lookups.
+- Ensure the rebuilt analytics module uses configured allowed origins rather than placeholder constants.
+- Update endpoint tests for shallow URL conventions.
 - Review suppression-list erasure semantics. The imported draft stores `[erased]` as the raw email after GDPR erasure, so uniqueness and future suppression checks need a deliberate hash-first design.
-- Review scheduler creation. The imported scheduler jobs are enabled immediately on deploy; that may be too aggressive before SMTP and configuration are verified.
-- Replace synchronous confirmation email sending with the `EMAIL_QUEUE` + `JOB_PROCESS_EMAIL_QUEUE` design described in `docs/transactional-email-queue.md`.
+- Review scheduler creation. Imported scheduler jobs are enabled immediately on deploy; that may be too aggressive before SMTP and configuration are verified.
+- Add admin/status visibility for `EMAIL_QUEUE` after the admin API model is decided.
 - Decide whether admin auth will use ORDS first-party auth, JWT, or a narrower dev/test scaffold.
-- Design the full admin API before building the React admin UI.
-- Add `newsletter_templates` and template upload flow.
-- Add admin endpoints for dashboard, subscriber list, delete/erase, templates, queue send, and send history.
-- Add a real pipeline script after the first manual deploy path is stable.
+- Design the admin API before expanding the React admin UI.
+- Add semantic search contract tests.
+- Add endpoint tests for `/search`.
+
+## Search-Specific Work
+
+- Parse Hugo Markdown files, including front matter.
+- Exclude drafts and unpublished content.
+- Compute a stable content hash per published page.
+- Upsert page metadata and body text into ADB.
+- Rechunk only changed pages.
+- Generate embeddings for changed chunks.
+- Add a vector index once the ADB version and embedding dimensions are confirmed.
+- Return page-level search results, not generated answers.
 
 ## Backport Candidates To ROAD
 
-- Generic ORDS UI module generation
-- More flexible `deploy-react.sh` app directory support
+- Generic SQLcl-backed content upload helper
+- More flexible app/site config convention
 - Endpoint-test runner with optional auth
 - Database-backed app configuration conventions
 - Admin-first app scaffold conventions

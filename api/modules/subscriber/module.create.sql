@@ -3,23 +3,12 @@
 -- Run as schema owner after package compilation.
 --
 -- Modules defined:
---   subscriber  → /subscriber/  (subscription lifecycle)
+--   subscriber  → /  (subscription lifecycle)
 --   tracker     → /tracker/     (analytics endpoints)
 --
 -- All endpoints are unauthenticated (public).
--- CORS: same-origin — blog and ORDS on same ADB instance.
+-- Schema ORDS enablement and URL mapping are handled by admin/bootstrap scripts.
 -- ============================================================
-
-BEGIN
-    ORDS.ENABLE_SCHEMA(
-        p_enabled             => TRUE,
-        p_schema              => USER,
-        p_url_mapping_type    => 'BASE_PATH',
-        p_url_mapping_pattern => 'blog',
-        p_auto_rest_auth      => FALSE
-    );
-END;
-/
 
 BEGIN
     ORDS.DELETE_MODULE(p_module_name => 'subscriber');
@@ -41,7 +30,7 @@ END;
 BEGIN
     ORDS.DEFINE_MODULE(
         p_module_name    => 'subscriber',
-        p_base_path      => '/subscriber/',
+        p_base_path      => '/',
         p_items_per_page => 0,
         p_status         => 'PUBLISHED',
         p_comments       => 'Subscriber lifecycle endpoints: subscribe, confirm, unsubscribe'
@@ -50,7 +39,7 @@ END;
 /
 
 -- ------------------------------------------------------------
--- POST /subscriber/subscribe
+-- POST /subscribe
 -- Accepts JSON body: {email, first_name, website (honeypot)}
 -- Returns JSON: {status, message}
 -- ------------------------------------------------------------
@@ -114,7 +103,7 @@ END;
 /
 
 -- ------------------------------------------------------------
--- GET /subscriber/confirm?token=xxx
+-- GET /confirm?token=xxx
 -- Double opt-in confirmation link from email.
 -- Redirects to Hugo confirmation page on completion.
 -- ------------------------------------------------------------
@@ -136,6 +125,7 @@ DECLARE
     l_status VARCHAR2(50);
 BEGIN
     IF l_token IS NULL THEN
+        :status_code := 303;
         OWA_UTIL.redirect_url(''/subscribe/confirmed?result=invalid'');
         RETURN;
     END IF;
@@ -148,6 +138,7 @@ BEGIN
 
     -- All outcomes redirect to the same Hugo page
     -- result param allows Hugo to show appropriate message
+    :status_code := 303;
     OWA_UTIL.redirect_url(
         ''/subscribe/confirmed?result='' || l_status
     );
@@ -170,7 +161,7 @@ END;
 /
 
 -- ------------------------------------------------------------
--- GET /subscriber/unsubscribe?token=xxx
+-- GET /unsubscribe?token=xxx
 -- Unsubscribe link from email footer.
 -- Redirects to Hugo unsubscribe confirmation page.
 -- ------------------------------------------------------------
@@ -191,6 +182,7 @@ DECLARE
     l_status VARCHAR2(50);
 BEGIN
     IF l_token IS NULL THEN
+        :status_code := 303;
         OWA_UTIL.redirect_url(''/subscribe/unsubscribed?result=invalid'');
         RETURN;
     END IF;
@@ -200,6 +192,7 @@ BEGIN
         p_status => l_status
     );
 
+    :status_code := 303;
     OWA_UTIL.redirect_url(
         ''/subscribe/unsubscribed?result='' || l_status
     );
@@ -246,7 +239,8 @@ DECLARE
     l_gif_hex CONSTANT VARCHAR2(100) :=
         ''47494638396101000100800000FFFFFF00000021F9040000000000002C00000000''||
         ''010001000002024401003B'';
-    l_gif     RAW(100) := HEXTORAW(l_gif_hex);
+    l_gif_raw RAW(100) := HEXTORAW(l_gif_hex);
+    l_gif     BLOB;
     l_token   VARCHAR2(200) := :t;
     l_ua      VARCHAR2(1000) := OWA_UTIL.get_cgi_env(''HTTP_USER_AGENT'');
     l_ip      VARCHAR2(45)   := OWA_UTIL.get_cgi_env(''REMOTE_ADDR'');
@@ -268,7 +262,10 @@ BEGIN
     OWA_UTIL.http_header_close();
 
     -- Serve the pixel
+    DBMS_LOB.createtemporary(l_gif, TRUE);
+    DBMS_LOB.writeappend(l_gif, UTL_RAW.length(l_gif_raw), l_gif_raw);
     WPG_DOCLOAD.download_file(l_gif);
+    DBMS_LOB.freetemporary(l_gif);
 END;
         '
     );

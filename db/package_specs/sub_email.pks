@@ -25,15 +25,28 @@ CREATE OR REPLACE PACKAGE sub_email AS
     FROM_ADDRESS  CONSTANT VARCHAR2(320) := 'newsletter@yourdomain.com';
     FROM_NAME     CONSTANT VARCHAR2(200) := 'Simon Griffiths';
 
-    -- Blog base URL — used to construct links in emails
-    BLOG_BASE_URL CONSTANT VARCHAR2(200) := 'https://yourdomain.com';
-
     -- --------------------------------------------------------
     -- Send confirmation email to a new PENDING subscriber.
     -- Called from sub_api.subscribe after INSERT.
     -- --------------------------------------------------------
     PROCEDURE send_confirmation (
         p_subscriber_id IN NUMBER
+    );
+
+    -- --------------------------------------------------------
+    -- Queue confirmation email for asynchronous delivery.
+    -- Called from sub_api.subscribe inside the request transaction.
+    -- --------------------------------------------------------
+    PROCEDURE enqueue_confirmation (
+        p_subscriber_id IN NUMBER
+    );
+
+    -- --------------------------------------------------------
+    -- Process due transactional email queue rows.
+    -- Intended for DBMS_SCHEDULER.
+    -- --------------------------------------------------------
+    PROCEDURE process_queue (
+        p_batch_size IN PLS_INTEGER DEFAULT 25
     );
 
     -- --------------------------------------------------------
@@ -71,6 +84,12 @@ CREATE OR REPLACE PACKAGE sub_email AS
         p_content     IN CLOB,
         p_preheader   IN VARCHAR2 DEFAULT NULL
     ) RETURN CLOB;
+
+    -- --------------------------------------------------------
+    -- Config-backed URL helpers.
+    -- --------------------------------------------------------
+    FUNCTION public_base_url RETURN VARCHAR2;
+    FUNCTION ords_base_url RETURN VARCHAR2;
 
 END sub_email;
 /

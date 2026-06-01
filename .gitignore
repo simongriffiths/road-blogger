@@ -8,3 +8,5 @@ dist/
 .npm-cache/
 .playwright-browsers/
 test-results/
+.model-cache/
+models/*.onnx

@@ -2,24 +2,33 @@
 
 ## Purpose
 
-Public subscribe requests should not block on SMTP delivery. The subscribe endpoint should record consent intent, enqueue the confirmation email, commit, and return the existing `ok` response quickly.
+Public subscribe requests should not block on SMTP delivery.
 
-This is a planned design change. The current implementation still sends confirmation email synchronously from `sub_api.subscribe`.
+The subscribe endpoint should record consent intent, enqueue the confirmation email, commit, and return quickly. Confirmation email delay is acceptable for newsletter subscription.
+
+This design is implemented for confirmation emails. `sub_api.subscribe` enqueues work and does not call SMTP synchronously.
 
 ## Target Flow
 
 ```text
-POST /subscriber/subscribe
+POST /subscribe
+  -> ORDS
   -> sub_api.subscribe
   -> insert/update SUBSCRIBERS
   -> insert EMAIL_QUEUE row
   -> commit
-  -> return {"status":"ok", "message":"Check your inbox..."}
+  -> return ok
 
 JOB_PROCESS_EMAIL_QUEUE
-  -> sub_email.process_email_queue
+  -> sub_email.process_queue
   -> send confirmation email
   -> mark queue row SENT or FAILED
+```
+
+Internal ORDS path:
+
+```text
+POST /ords/<site-alias>/subscribe
 ```
 
 ## EMAIL_QUEUE Table
@@ -44,10 +53,10 @@ Extend `sub_email` with:
 
 ```sql
 procedure enqueue_confirmation(p_subscriber_id in number);
-procedure process_email_queue(p_limit in number default 20);
+procedure process_queue(p_batch_size in pls_integer default 25);
 ```
 
-`sub_api.subscribe` should call `enqueue_confirmation` instead of `send_confirmation`.
+`sub_api.subscribe` calls `enqueue_confirmation` instead of `send_confirmation`.
 
 ## Scheduler
 
@@ -57,7 +66,7 @@ Add one recurring job:
 JOB_PROCESS_EMAIL_QUEUE
 ```
 
-Suggested interval: every 1 or 2 minutes. Confirmation email is not an authentication/MFA flow, so this delay is acceptable.
+Suggested interval: every one or two minutes.
 
 ## Retry Rules
 

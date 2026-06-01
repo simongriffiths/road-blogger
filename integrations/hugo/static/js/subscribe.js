@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const ORDS_ENDPOINT = '/ords/blog/subscriber/subscribe';
+  const ORDS_ENDPOINT = window.ROAD_BLOGGER_SUBSCRIBE_ENDPOINT || '/ords/roadblogdev/subscribe';
 
   const form     = document.getElementById('subscribe-form');
   const status   = document.getElementById('sub-status');
@@ -53,6 +53,7 @@
         body:    JSON.stringify({
           email:      email,
           first_name: name,
+          source_url: window.location.href,
           website:    honeypot   // honeypot — bots populate this
         })
       });

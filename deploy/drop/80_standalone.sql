@@ -8,6 +8,7 @@ begin
       from user_scheduler_jobs
      where job_name in (
        'JOB_PROCESS_SEND_QUEUE',
+       'JOB_PROCESS_EMAIL_QUEUE',
        'JOB_PURGE_PENDING_SUBS',
        'JOB_PURGE_RATE_LIMIT_LOG'
      )

@@ -1,0 +1,456 @@
+# ROAD Blogger API Contract
+
+## Purpose
+
+This document defines the concrete HTTP API contract for ROAD Blogger.
+
+The framework-level ORDS standards remain in `spec/ords-api-design-standards-v1.md`. This document narrows those standards for this product and names the actual public and admin endpoints.
+
+## URL Model
+
+ROAD Blogger has two URL surfaces:
+
+1. **Clean public URLs** used by the static site and email links.
+2. **Internal ORDS URLs** used behind a front door or for direct ORDS deployments.
+
+Preferred clean public URLs:
+
+```text
+POST /subscribe
+GET  /confirm?token=...
+GET  /unsubscribe?token=...
+POST /analytics/pageview
+GET  /search?q=...
+```
+
+Preferred internal ORDS URLs:
+
+```text
+POST /ords/<site-alias>/subscribe
+GET  /ords/<site-alias>/confirm?token=...
+GET  /ords/<site-alias>/unsubscribe?token=...
+POST /ords/<site-alias>/analytics/pageview
+GET  /ords/<site-alias>/search?q=...
+```
+
+Protected admin/status APIs may use a deeper structure:
+
+```text
+/ords/<site-alias>/api/...
+```
+
+The subscriber module uses the shallow internal ORDS paths above. Older `/subscriber/...` paths are not part of the MVP contract.
+
+## General Rules
+
+- Request and response JSON fields use `snake_case`.
+- Public endpoints must be callable from externally hosted static sites.
+- Public endpoints must support same-origin front-door routing and direct cross-origin ORDS calls.
+- Public write endpoints should not expose internal errors.
+- Public analytics must return `204 No Content`.
+- Public subscribe should return a small JSON success object.
+- Search returns page-level results, not raw chunks.
+- Admin endpoints require authentication.
+
+## CORS
+
+CORS is configured per site.
+
+Allowed origins should include only the real static site origins, for example:
+
+```text
+https://simongriffiths.io
+https://<github-user>.github.io
+```
+
+For simple public calls, prefer request shapes that avoid browser preflight where this does not harm clarity or correctness.
+
+Analytics deliberately sends JSON as `text/plain` to avoid preflight. Subscribe may use `application/json`; if so, direct cross-origin deployments must allow preflight for `/subscribe`.
+
+## Cache Rules
+
+Dynamic endpoints must bypass front-door cache:
+
+```text
+/subscribe
+/confirm
+/unsubscribe
+/analytics/pageview
+/search
+/api/*
+```
+
+Static website pages and assets should keep their normal cache policy.
+
+## Error Shape
+
+Where an endpoint returns JSON errors, use:
+
+```json
+{
+  "error": "VALIDATION_ERROR",
+  "message": "A display-safe message.",
+  "ora_code": null
+}
+```
+
+Public anti-abuse paths may intentionally return `200 ok` without revealing whether an action was accepted.
+
+## Public Endpoints
+
+### POST /subscribe
+
+Creates or refreshes a pending subscription request and queues the confirmation email.
+
+Internal ORDS:
+
+```text
+POST /ords/<site-alias>/subscribe
+```
+
+Authentication:
+
+```text
+Public
+```
+
+Request headers:
+
+```text
+Content-Type: application/json
+Origin: <site origin>
+```
+
+Request body:
+
+```json
+{
+  "email": "reader@example.com",
+  "first_name": "Reader",
+  "source_url": "https://example.com/posts/example/",
+  "website": ""
+}
+```
+
+Fields:
+
+| Field | Required | Notes |
+|---|---:|---|
+| `email` | Yes | Email address, max 320 chars |
+| `first_name` | No | Optional display name |
+| `source_url` | No | Public page where form was submitted |
+| `website` | No | Honeypot; real users should leave empty |
+
+Success response:
+
+```text
+HTTP 200
+Content-Type: application/json
+```
+
+```json
+{
+  "status": "ok",
+  "message": "Check your inbox to confirm your subscription."
+}
+```
+
+Behaviour:
+
+- Must not send SMTP synchronously.
+- Must enqueue confirmation email.
+- Honeypot or suppression-list hits may return the same success response.
+- Missing SMTP configuration must not slow or fail the subscribe request.
+
+### GET /confirm
+
+Confirms a pending subscription token.
+
+Internal ORDS:
+
+```text
+GET /ords/<site-alias>/confirm?token=<token>
+```
+
+Authentication:
+
+```text
+Public
+```
+
+Query parameters:
+
+| Parameter | Required | Notes |
+|---|---:|---|
+| `token` | Yes | Single-use confirmation token |
+
+Preferred response:
+
+```text
+HTTP 303 See Other
+Location: /subscribe/confirmed?result=<result>
+```
+
+Result values:
+
+| Result | Meaning |
+|---|---|
+| `confirmed` | Subscription activated |
+| `already_confirmed` | Token or subscription already confirmed |
+| `invalid` | Token missing, invalid, expired, or already consumed |
+
+If the endpoint is used directly without redirects, it may return JSON:
+
+```json
+{
+  "status": "confirmed"
+}
+```
+
+Redirect mode is preferred for email links.
+
+### GET /unsubscribe
+
+Unsubscribes a subscriber token.
+
+Internal ORDS:
+
+```text
+GET /ords/<site-alias>/unsubscribe?token=<token>
+```
+
+Authentication:
+
+```text
+Public
+```
+
+Query parameters:
+
+| Parameter | Required | Notes |
+|---|---:|---|
+| `token` | Yes | Subscriber or per-send unsubscribe token |
+
+Preferred response:
+
+```text
+HTTP 303 See Other
+Location: /subscribe/unsubscribed?result=<result>
+```
+
+Result values:
+
+| Result | Meaning |
+|---|---|
+| `unsubscribed` | Subscriber unsubscribed |
+| `already_unsubscribed` | Subscriber was already unsubscribed |
+| `invalid` | Token missing or invalid |
+
+The operation must be idempotent.
+
+### POST /analytics/pageview
+
+Records a best-effort public pageview event.
+
+Internal ORDS:
+
+```text
+POST /ords/<site-alias>/analytics/pageview
+```
+
+Authentication:
+
+```text
+Public
+```
+
+Request headers:
+
+```text
+Content-Type: text/plain
+Origin: <site origin>
+```
+
+Request body is JSON text:
+
+```json
+{
+  "path": "/posts/example/",
+  "title": "Example post",
+  "referrer": "https://example.com/",
+  "language": "en-GB",
+  "screen_width": 1440,
+  "screen_height": 900,
+  "timezone": "Europe/London",
+  "event_ts": "2026-06-01T09:00:00.000Z"
+}
+```
+
+Success response:
+
+```text
+HTTP 204 No Content
+```
+
+Behaviour:
+
+- Must never block page rendering.
+- Insert failures may be swallowed.
+- No cookies, browser storage, login identity, or subscriber linkage.
+- Request metadata may capture user agent, request IP, and Cloudflare headers.
+
+### GET /search
+
+Returns semantic page search results for indexed Hugo content.
+
+Internal ORDS:
+
+```text
+GET /ords/<site-alias>/search?q=<query>&limit=10
+```
+
+Authentication:
+
+```text
+Public
+```
+
+Query parameters:
+
+| Parameter | Required | Default | Notes |
+|---|---:|---:|---|
+| `q` | Yes | | Search query |
+| `limit` | No | `10` | Suggested max `20` |
+
+Success response:
+
+```text
+HTTP 200
+Content-Type: application/json
+```
+
+```json
+{
+  "items": [
+    {
+      "title": "Example post",
+      "url": "/posts/example/",
+      "snippet": "Relevant excerpt from the page...",
+      "score": 0.82
+    }
+  ],
+  "count": 1
+}
+```
+
+Behaviour:
+
+- Returns page-level results.
+- Does not return raw chunk IDs.
+- Does not generate answers.
+- Empty or too-short queries should return `400` or an empty result, to be decided before implementation.
+- The endpoint should have basic abuse protection before public production use.
+
+## Newsletter Tracking Endpoints
+
+Newsletter tracking is part of the broader module and may remain after the MVP pivot.
+
+Preferred clean public URLs:
+
+```text
+GET /track/open?t=<open_token>
+GET /track/click?s=<send_id>&l=<link_token>&r=<recipient_token>
+```
+
+These are deferred for API finalisation unless newsletter sending is included in the first public release.
+
+## Protected Admin/Status Endpoints
+
+Admin endpoints are protected. Exact authentication remains a design decision.
+
+Current internal ORDS base for reporting:
+
+```text
+/ords/<site-alias>/admin/reports/...
+```
+
+Initial read-only/reporting endpoints:
+
+```text
+GET /admin/reports/analytics/daily
+GET /admin/reports/analytics/top-pages
+GET /admin/reports/analytics/referrers
+GET /admin/reports/analytics/countries
+GET /admin/reports/email-queue/summary
+GET /admin/reports/subscribers/growth
+```
+
+### GET /admin/reports/email-queue/summary
+
+Returns `V_EMAIL_QUEUE_SUMMARY` as an ORDS collection feed.
+
+### GET /admin/reports/analytics/daily
+
+Returns `V_ANALYTICS_DAILY_VIEWS` as an ORDS collection feed.
+
+### GET /admin/reports/analytics/top-pages
+
+Returns `V_ANALYTICS_TOP_PAGES` as an ORDS collection feed.
+
+### GET /admin/reports/analytics/referrers
+
+Returns `V_ANALYTICS_REFERRERS` as an ORDS collection feed.
+
+### GET /admin/reports/analytics/countries
+
+Returns `V_ANALYTICS_COUNTRIES` as an ORDS collection feed.
+
+### GET /admin/reports/subscribers/growth
+
+Returns `V_SUBSCRIBER_GROWTH` as an ORDS collection feed.
+
+### GET /api/search/status
+
+Response:
+
+```json
+{
+  "pages": 120,
+  "chunks": 640,
+  "embedded_chunks": 640,
+  "stale_pages": 0,
+  "last_import_status": "COMPLETE",
+  "last_import_started_at": "2026-06-01T08:44:00Z",
+  "last_import_completed_at": "2026-06-01T08:45:00Z"
+}
+```
+
+## Content Indexing API
+
+Content indexing is not a public HTTP API in the MVP.
+
+The supported ingestion contract is:
+
+```text
+Hugo Markdown indexer
+  -> generated SQL
+  -> bin/run-sql.sh
+  -> site_search_api package
+```
+
+The package API should define the stable upload contract for:
+
+- starting an import run
+- upserting a page
+- marking missing pages stale/deleted
+- completing or failing an import run
+
+If a protected ORDS bulk-import endpoint is added later, it must be documented as a separate admin/deployment API.
+
+## Open Decisions
+
+- Whether `GET /search` should return `400` or an empty result for too-short queries.
+- Whether subscribe should use `application/json` plus preflight or `text/plain` JSON to avoid preflight.
+- Final admin authentication model.
+- Whether newsletter tracking endpoints are in the first public release.
+- Exact legacy-to-shallow endpoint migration timing.

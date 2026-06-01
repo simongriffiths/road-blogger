@@ -1,0 +1,19 @@
+{
+  "model_name": "ALL_MINILM_L6_V2",
+  "source_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "source_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "source_file": "onnx/model.onnx",
+  "source_url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model.onnx",
+  "checksum_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+  "content_length": 90405214,
+  "provider": "database",
+  "dimension": 384,
+  "distance": "COSINE",
+  "metadata": {
+    "function": "embedding",
+    "embeddingOutput": "embedding",
+    "input": {
+      "input": ["DATA"]
+    }
+  }
+}

@@ -2,7 +2,7 @@
   Partial: subscribe-form.html
   Usage: {{ partial "subscribe-form.html" . }}
   Drop into any Hugo layout or shortcode.
-  JS fetches to relative ORDS URL — same-origin, no CORS.
+  JS fetches to a configured ORDS URL.
 */}}
 <div class="subscribe-form" id="subscribe-form-wrapper">
   <form id="subscribe-form" novalidate>
@@ -54,4 +54,7 @@
   </form>
 </div>
 
+<script>
+  window.ROAD_BLOGGER_SUBSCRIBE_ENDPOINT = '{{ site.Params.roadBlogger.subscribeEndpoint | default "/ords/roadblogdev/subscribe" }}';
+</script>
 <script src="/js/subscribe.js"></script>

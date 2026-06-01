@@ -2,6 +2,25 @@
 -- Package Body: SUB_EMAIL
 -- ============================================================
 CREATE OR REPLACE PACKAGE BODY sub_email AS
+    FUNCTION public_base_url RETURN VARCHAR2 IS
+    BEGIN
+        RETURN RTRIM(app_config_api.get_required_value('PUBLIC_BASE_URL'), '/');
+    END public_base_url;
+
+    FUNCTION ords_base_url RETURN VARCHAR2 IS
+    BEGIN
+        RETURN RTRIM(
+            public_base_url || '/ords/' || app_config_api.get_required_value('ORDS_SITE_ALIAS'),
+            '/'
+        );
+    END ords_base_url;
+
+    FUNCTION endpoint_url (
+        p_endpoint_key IN VARCHAR2
+    ) RETURN VARCHAR2 IS
+    BEGIN
+        RETURN ords_base_url || app_config_api.get_required_value(p_endpoint_key);
+    END endpoint_url;
 
     -- --------------------------------------------------------
     -- RENDER_EMAIL_WRAPPER
@@ -76,9 +95,9 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
             <td style="padding:16px 32px 32px;border-top:1px solid #d8d2c7;">
               <p style="margin:0;font-size:12px;color:#8a847a;line-height:1.6;">
                 You are receiving this because you subscribed at
-                <a href="' || BLOG_BASE_URL || '"
+                <a href="' || public_base_url || '"
                    style="color:#8c6a43;text-decoration:none;">'
-                || BLOG_BASE_URL || '</a>.
+                || public_base_url || '</a>.
               </p>
             </td>
           </tr>
@@ -267,12 +286,12 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
     END send_email;
 
     -- --------------------------------------------------------
-    -- SEND_CONFIRMATION
+    -- DELIVER_CONFIRMATION
     -- Double opt-in confirmation email.
     -- --------------------------------------------------------
-    PROCEDURE send_confirmation (
+    FUNCTION deliver_confirmation (
         p_subscriber_id IN NUMBER
-    ) IS
+    ) RETURN BOOLEAN IS
         l_email       VARCHAR2(320);
         l_name        VARCHAR2(100);
         l_token       VARCHAR2(64);
@@ -288,9 +307,7 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
         WHERE  subscriber_id = p_subscriber_id
         AND    status        = 'PENDING';
 
-        l_confirm_url := BLOG_BASE_URL
-                      || '/ords/blog/subscriber/confirm?token='
-                      || l_token;
+        l_confirm_url := endpoint_url('CONFIRM_ENDPOINT') || '?token=' || l_token;
 
         l_greeting := CASE
                           WHEN l_name IS NOT NULL
@@ -341,10 +358,138 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
             DBMS_OUTPUT.PUT_LINE('sub_email.send_confirmation: failed for subscriber_id=' || p_subscriber_id);
         END IF;
 
+        RETURN l_ok;
+
     EXCEPTION
-        WHEN NO_DATA_FOUND THEN NULL;  -- subscriber not found or not PENDING
-        WHEN OTHERS THEN NULL;         -- never propagate email errors
+        WHEN NO_DATA_FOUND THEN
+            RETURN FALSE;  -- subscriber not found or not PENDING
+        WHEN OTHERS THEN
+            RETURN FALSE;  -- never propagate email errors
+    END deliver_confirmation;
+
+    -- --------------------------------------------------------
+    -- SEND_CONFIRMATION
+    -- Legacy synchronous wrapper. Queue processing uses
+    -- deliver_confirmation directly so it can record status.
+    -- --------------------------------------------------------
+    PROCEDURE send_confirmation (
+        p_subscriber_id IN NUMBER
+    ) IS
+        l_ok BOOLEAN;
+    BEGIN
+        l_ok := deliver_confirmation(p_subscriber_id);
     END send_confirmation;
+
+    -- --------------------------------------------------------
+    -- ENQUEUE_CONFIRMATION
+    -- --------------------------------------------------------
+    PROCEDURE enqueue_confirmation (
+        p_subscriber_id IN NUMBER
+    ) IS
+        l_status subscribers.status%TYPE;
+    BEGIN
+        SELECT status
+        INTO   l_status
+        FROM   subscribers
+        WHERE  subscriber_id = p_subscriber_id;
+
+        IF l_status != 'PENDING' THEN
+            RETURN;
+        END IF;
+
+        UPDATE email_queue
+           SET status = 'PENDING',
+               next_attempt_ts = SYSTIMESTAMP,
+               last_error = NULL,
+               updated_ts = SYSTIMESTAMP
+         WHERE subscriber_id = p_subscriber_id
+           AND email_type = 'CONFIRM_SUBSCRIPTION'
+           AND status in ('PENDING', 'IN_PROGRESS', 'FAILED')
+           AND sent_ts is null;
+
+        IF SQL%ROWCOUNT = 0 THEN
+            INSERT INTO email_queue (
+                email_type,
+                subscriber_id,
+                status,
+                attempt_count,
+                next_attempt_ts,
+                created_ts,
+                updated_ts
+            ) VALUES (
+                'CONFIRM_SUBSCRIPTION',
+                p_subscriber_id,
+                'PENDING',
+                0,
+                SYSTIMESTAMP,
+                SYSTIMESTAMP,
+                SYSTIMESTAMP
+            );
+        END IF;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            NULL;
+    END enqueue_confirmation;
+
+    -- --------------------------------------------------------
+    -- PROCESS_QUEUE
+    -- --------------------------------------------------------
+    PROCEDURE process_queue (
+        p_batch_size IN PLS_INTEGER DEFAULT 25
+    ) IS
+        l_ok BOOLEAN;
+    BEGIN
+        FOR q IN (
+            SELECT email_queue_id,
+                   email_type,
+                   subscriber_id,
+                   attempt_count
+              FROM email_queue
+             WHERE status in ('PENDING', 'FAILED')
+               AND next_attempt_ts <= SYSTIMESTAMP
+             ORDER BY next_attempt_ts, email_queue_id
+             FETCH FIRST p_batch_size ROWS ONLY
+        ) LOOP
+            UPDATE email_queue
+               SET status = 'IN_PROGRESS',
+                   last_attempt_ts = SYSTIMESTAMP,
+                   updated_ts = SYSTIMESTAMP
+             WHERE email_queue_id = q.email_queue_id
+               AND status in ('PENDING', 'FAILED');
+
+            IF SQL%ROWCOUNT = 0 THEN
+                CONTINUE;
+            END IF;
+
+            COMMIT;
+
+            IF q.email_type = 'CONFIRM_SUBSCRIPTION' THEN
+                l_ok := deliver_confirmation(q.subscriber_id);
+            ELSE
+                l_ok := FALSE;
+            END IF;
+
+            IF l_ok THEN
+                UPDATE email_queue
+                   SET status = 'SENT',
+                       attempt_count = q.attempt_count + 1,
+                       sent_ts = SYSTIMESTAMP,
+                       last_error = NULL,
+                       updated_ts = SYSTIMESTAMP
+                 WHERE email_queue_id = q.email_queue_id;
+            ELSE
+                UPDATE email_queue
+                   SET status = 'FAILED',
+                       attempt_count = q.attempt_count + 1,
+                       next_attempt_ts = SYSTIMESTAMP + NUMTODSINTERVAL(POWER(2, LEAST(q.attempt_count, 5)), 'MINUTE'),
+                       last_error = 'Delivery attempt failed.',
+                       updated_ts = SYSTIMESTAMP
+                 WHERE email_queue_id = q.email_queue_id;
+            END IF;
+
+            COMMIT;
+        END LOOP;
+    END process_queue;
 
     -- --------------------------------------------------------
     -- SEND_UNSUBSCRIBE_ACK
@@ -381,7 +526,7 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
 
 <p style="margin:0;font-size:16px;line-height:1.7;color:#222222;">
   If you change your mind, you are always welcome to
-  <a href="' || BLOG_BASE_URL || '/#subscribe"
+  <a href="' || public_base_url || '/#subscribe"
      style="color:#8c6a43;text-decoration:none;">subscribe again</a>.
 </p>';
 

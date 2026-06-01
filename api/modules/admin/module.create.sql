@@ -2,23 +2,13 @@
 -- ORDS Admin Module — GDPR Endpoints
 -- Protected — requires ORDS First Party Auth.
 -- Base path: /admin/
+-- Schema ORDS enablement and URL mapping are handled by admin/bootstrap scripts.
 --
 -- Endpoints:
 --   POST /admin/gdpr/erase        — right to erasure
 --   GET  /admin/gdpr/consent      — consent audit record
 --   GET  /admin/gdpr/export       — data portability export
 -- ============================================================
-
-BEGIN
-    ORDS.ENABLE_SCHEMA(
-        p_enabled             => TRUE,
-        p_schema              => USER,
-        p_url_mapping_type    => 'BASE_PATH',
-        p_url_mapping_pattern => 'blog',
-        p_auto_rest_auth      => FALSE
-    );
-END;
-/
 
 BEGIN
     ORDS.DELETE_MODULE(p_module_name => 'admin');
@@ -190,6 +180,147 @@ BEGIN
     :status_code := 200;
 END;
         '
+    );
+END;
+/
+
+-- ------------------------------------------------------------
+-- Reporting endpoints
+-- Return ORDS collection JSON over schema-local reporting views.
+-- ------------------------------------------------------------
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/daily'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/daily',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select to_char(view_date_utc, 'YYYY-MM-DD') as view_date_utc,
+                   view_count
+              from v_analytics_daily_views
+             order by view_date_utc desc
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/top-pages'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/top-pages',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select page_path,
+                   latest_title,
+                   view_count,
+                   to_char(last_view_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as last_view_ts_utc
+              from v_analytics_top_pages
+             order by view_count desc, page_path
+             fetch first 100 rows only
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/referrers'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/referrers',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select referrer,
+                   view_count,
+                   to_char(last_view_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as last_view_ts_utc
+              from v_analytics_referrers
+             order by view_count desc, referrer
+             fetch first 100 rows only
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/countries'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/countries',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select country_code,
+                   view_count,
+                   to_char(last_view_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as last_view_ts_utc
+              from v_analytics_countries
+             order by view_count desc, country_code
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/email-queue/summary'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/email-queue/summary',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select email_type,
+                   status,
+                   row_count,
+                   to_char(next_attempt_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as next_attempt_ts_utc,
+                   to_char(last_updated_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as last_updated_ts_utc
+              from v_email_queue_summary
+             order by email_type, status
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/subscribers/growth'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/subscribers/growth',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select send_id,
+                   subject,
+                   to_char(send_date, 'YYYY-MM-DD') as send_date,
+                   active_subscribers
+              from v_subscriber_growth
+             order by send_date desc, send_id desc
+        ]'
     );
 END;
 /

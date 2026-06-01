@@ -4,6 +4,7 @@
 --
 -- Jobs defined:
 --   JOB_PROCESS_SEND_QUEUE       every 15 minutes
+--   JOB_PROCESS_EMAIL_QUEUE      every 1 minute
 --   JOB_PURGE_PENDING_SUBS       nightly 02:00 UTC
 --   JOB_PURGE_RATE_LIMIT_LOG     nightly 02:15 UTC
 -- ============================================================
@@ -16,12 +17,32 @@ BEGIN
         SELECT job_name FROM user_scheduler_jobs
         WHERE  job_name IN (
             'JOB_PROCESS_SEND_QUEUE',
+            'JOB_PROCESS_EMAIL_QUEUE',
             'JOB_PURGE_PENDING_SUBS',
             'JOB_PURGE_RATE_LIMIT_LOG'
         )
     ) LOOP
         DBMS_SCHEDULER.DROP_JOB(j.job_name, force => TRUE);
     END LOOP;
+END;
+/
+
+-- ============================================================
+-- JOB_PROCESS_EMAIL_QUEUE
+-- Calls sub_email.process_queue every minute.
+-- Handles transactional lifecycle email outside request paths.
+-- ============================================================
+BEGIN
+    DBMS_SCHEDULER.CREATE_JOB(
+        job_name        => 'JOB_PROCESS_EMAIL_QUEUE',
+        job_type        => 'PLSQL_BLOCK',
+        job_action      => 'BEGIN sub_email.process_queue; END;',
+        start_date      => SYSTIMESTAMP,
+        repeat_interval => 'FREQ=MINUTELY;INTERVAL=1',
+        enabled         => TRUE,
+        auto_drop       => FALSE,
+        comments        => 'Processes transactional email queue rows.'
+    );
 END;
 /
 
@@ -106,6 +127,7 @@ SELECT job_name, enabled, state, repeat_interval
 FROM   user_scheduler_jobs
 WHERE  job_name IN (
     'JOB_PROCESS_SEND_QUEUE',
+    'JOB_PROCESS_EMAIL_QUEUE',
     'JOB_PURGE_PENDING_SUBS',
     'JOB_PURGE_RATE_LIMIT_LOG'
 )

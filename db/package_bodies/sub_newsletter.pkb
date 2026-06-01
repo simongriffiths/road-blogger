@@ -2,10 +2,10 @@
 -- Package Body: SUB_NEWSLETTER
 -- ============================================================
 CREATE OR REPLACE PACKAGE BODY sub_newsletter AS
-
-    -- Base URL for tracker endpoints — relative within same origin
-    -- Full URL needed in emails (relative URLs don't work in email clients)
-    TRACKER_BASE CONSTANT VARCHAR2(200) := sub_email.BLOG_BASE_URL || '/ords/blog/tracker';
+    FUNCTION tracker_base_url RETURN VARCHAR2 IS
+    BEGIN
+        RETURN sub_email.ords_base_url || '/tracker';
+    END tracker_base_url;
 
     -- --------------------------------------------------------
     -- EMAILS_SENT_TODAY
@@ -174,7 +174,7 @@ CREATE OR REPLACE PACKAGE BODY sub_newsletter AS
                         WHERE  send_id     = p_send_id
                         AND    original_url = l_match;
 
-                        l_tracked := TRACKER_BASE
+                        l_tracked := tracker_base_url
                                   || '/click?s=' || p_send_id
                                   || '&l=' || l_token;
 
@@ -206,9 +206,10 @@ CREATE OR REPLACE PACKAGE BODY sub_newsletter AS
         WHERE  sr.recipient_id = p_recipient_id;
 
         -- Build URLs
-        l_pixel_url := TRACKER_BASE || '/pixel?t=' || l_open_token;
-        l_unsub_url := sub_email.BLOG_BASE_URL
-                    || '/ords/blog/subscriber/unsubscribe?token='
+        l_pixel_url := tracker_base_url || '/pixel?t=' || l_open_token;
+        l_unsub_url := sub_email.ords_base_url
+                    || app_config_api.get_required_value('UNSUBSCRIBE_ENDPOINT')
+                    || '?token='
                     || l_unsub_token;
 
         -- Rewrite links in body
@@ -252,9 +253,9 @@ CREATE OR REPLACE PACKAGE BODY sub_newsletter AS
     <a href="' || l_unsub_url || '"
        style="color:#8a847a;text-decoration:underline;">Unsubscribe</a>
     &nbsp;&middot;&nbsp;
-    <a href="' || sub_email.BLOG_BASE_URL || '"
+    <a href="' || sub_email.public_base_url || '"
        style="color:#8a847a;text-decoration:underline;">'
-    || sub_email.BLOG_BASE_URL || '</a>
+    || sub_email.public_base_url || '</a>
   </p>
 </div>
 

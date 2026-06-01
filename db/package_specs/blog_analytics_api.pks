@@ -1,10 +1,4 @@
--- ============================================================
--- Package: BLOG_ANALYTICS
--- Lightweight public page analytics.
--- ============================================================
-create or replace package blog_analytics as
-  c_allowed_origin constant varchar2(2000) := 'https://yourdomain.com';
-
+create or replace package blog_analytics_api as
   function cors_origin(
     p_origin in varchar2
   ) return varchar2;
@@ -20,5 +14,5 @@ create or replace package blog_analytics as
     p_origin           in varchar2,
     p_accept_language  in varchar2
   );
-end blog_analytics;
+end blog_analytics_api;
 /

@@ -95,8 +95,9 @@ CREATE OR REPLACE PACKAGE BODY sub_api AS
                     p_status  := 'ok';
                     p_message := 'Check your inbox to confirm your subscription.';
                 ELSIF l_status = 'PENDING' THEN
-                    -- Resend confirmation
-                    -- (email send delegated to sub_email package, M3)
+                    -- Queue confirmation email for asynchronous delivery.
+                    sub_email.enqueue_confirmation(l_sub_id);
+                    COMMIT;
                     p_status  := 'ok';
                     p_message := 'Check your inbox to confirm your subscription.';
                 END IF;
@@ -127,20 +128,16 @@ CREATE OR REPLACE PACKAGE BODY sub_api AS
             'Y'
         );
 
-        COMMIT;
-
-        -- Send double opt-in confirmation email
-        -- Called after COMMIT so email failure cannot roll back the INSERT
         DECLARE
             l_new_id NUMBER;
         BEGIN
             SELECT subscriber_id INTO l_new_id
             FROM   subscribers
             WHERE  LOWER(email) = LOWER(TRIM(p_email));
-            sub_email.send_confirmation(l_new_id);
-        EXCEPTION
-            WHEN OTHERS THEN NULL;  -- Email failure never blocks subscription
+            sub_email.enqueue_confirmation(l_new_id);
         END;
+
+        COMMIT;
 
         p_status  := 'ok';
         p_message := 'Check your inbox to confirm your subscription.';

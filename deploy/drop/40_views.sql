@@ -7,12 +7,13 @@ begin
     select view_name
      from user_views
      where view_name in (
+       'V_SUBSCRIBER_GROWTH',
+       'V_SEND_SUMMARY',
+       'V_EMAIL_QUEUE_SUMMARY',
        'V_ANALYTICS_COUNTRIES',
        'V_ANALYTICS_REFERRERS',
        'V_ANALYTICS_TOP_PAGES',
        'V_ANALYTICS_DAILY_VIEWS',
-       'V_SUBSCRIBER_GROWTH',
-       'V_SEND_SUMMARY',
        'V_ACTIVE_SUBSCRIBERS'
      )
   ) loop

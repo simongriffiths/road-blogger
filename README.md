@@ -1,34 +1,67 @@
 # ROAD Blogger
 
-ROAD Blogger is a starter application repo extracted from the ROAD framework work.
+ROAD Blogger is a small Oracle ADB + ORDS service layer for static websites.
 
-It is intended to be moved out into its own Git repository. This folder contains:
+It is intended to add subscriber management, email workflows, lightweight analytics, and semantic site search to an existing site hosted elsewhere, such as GitHub Pages, Cloudflare Pages, or another static host.
 
-- ROAD-style SQL deployment scripts and shell runners
-- ORDS-hosted UI asset delivery for a React admin application
-- a normalized first pass of the blog subscriber/newsletter database module
-- public ORDS endpoints for subscription lifecycle and tracking
-- a lightweight public page analytics module
-- a placeholder React admin app for the future M5 build
-- Hugo integration assets for a public subscribe form
+The public website files are not hosted by ROAD Blogger. The website remains a normal static site. ROAD Blogger owns the database-backed functions that the site calls.
 
-## Current State
+## Product Boundary
 
-This is a source scaffold, not a validated build.
+ROAD Blogger provides:
 
-The original subscriber module was a rough M7 handover. Known critical fixes have been applied where they affected repo shape:
+- public subscribe and unsubscribe endpoints
+- queued transactional email for subscription confirmation
+- privacy-conscious page analytics
+- semantic search over published Hugo content
+- protected admin/status APIs
+- a minimal admin UI, which may still be hosted from ORDS-backed assets
 
-- `sub_gdpr` has been split into `db/package_specs/sub_gdpr.pks` and `db/package_bodies/sub_gdpr.pkb`
-- `sub_email.render_email_wrapper` has been exposed in `db/package_specs/sub_email.pks`
-- grouped views and secondary indexes have been split into ROAD-style files
-- the ROAD UI asset table/package/module has been added for the admin SPA
+ROAD Blogger does not provide:
 
-The SQL, ORDS modules, and React admin scaffold still need a real validation pass before deployment.
+- public website hosting
+- a CMS
+- a live website crawler
+- a chatbot or generated-answer RAG assistant in the MVP
+- a full multi-tenant SaaS control plane
+
+## Runtime Shape
+
+```text
+Static site host
+  GitHub Pages / Cloudflare Pages / other host
+  serves HTML, CSS, JS, images, RSS, sitemap
+
+ADB + ORDS
+  stores subscribers, analytics, email queue, page index, embeddings
+  serves public service endpoints and protected admin APIs
+```
+
+Clean public URLs can be provided by a front door such as Cloudflare or another host/proxy that supports path routing:
+
+```text
+https://example.com/                  -> static site host
+https://example.com/posts/...          -> static site host
+https://example.com/subscribe          -> ADB ORDS
+https://example.com/unsubscribe        -> ADB ORDS
+https://example.com/analytics/pageview -> ADB ORDS
+https://example.com/search             -> ADB ORDS
+```
+
+The internal ORDS paths should remain short and conventional:
+
+```text
+/ords/<site-alias>/subscribe
+/ords/<site-alias>/unsubscribe
+/ords/<site-alias>/analytics/pageview
+/ords/<site-alias>/search
+/ords/<site-alias>/api/...
+```
 
 ## Layout
 
 ```text
-bin/                 ROAD shell runners
+bin/                 ROAD shell runners and deployment utilities
 db/                  database artifacts
 api/modules/         ORDS module definitions
 deploy/create/       ordered deployment scripts
@@ -36,34 +69,53 @@ deploy/drop/         ordered teardown scripts
 test/endpoint/       HTTP endpoint tests
 test/contract/       SQL contract tests
 blog_admin/          React admin SPA scaffold
-integrations/hugo/   Hugo subscribe form integration
-docs/                module docs and intake notes
-road.config          app identity and ORDS base paths
+integrations/hugo/   Hugo snippets and future indexing helpers
+docs/                product docs, design notes, and operating guides
+road.config          local app identity and ORDS base path config
 ```
 
-## Expected First Commands
+## Current State
 
-After moving this folder into a standalone repo:
+This repo has working foundations, but the product direction has changed.
 
-```bash
-bin/run-sql.sh --env dev --script deploy/drop/00_full.sql
-bin/run-sql.sh --env dev --script deploy/create/00_full.sql
-bin/deploy-react.sh --env dev --app blog_admin
-bin/run-endpoint-tests.sh --env dev
-```
+Validated locally:
 
-Do not treat those as guaranteed to pass yet. The next stage is to run them, capture errors, and harden the module.
+- clean dev schema drop/create
+- subscriber SQL contract tests
+- endpoint test scripts syntactically checked
 
-## Design Direction
+Not yet complete:
 
-Keep ROAD framework mechanics generic, but let ROAD Blogger own product decisions:
+- hosted endpoint validation
+- transactional email queue implementation
+- site configuration model
+- analytics implementation under the revised config/URL model
+- semantic search tables/packages/indexer
+- production CORS/front-door configuration
+- final admin UI/API design
 
-- public subscriber lifecycle endpoints
-- newsletter send queue and tracking
-- static-page analytics collection
-- Hugo/blog integration
-- protected admin API
-- React admin UI
-- OCI Email Delivery configuration
+The branch currently has local commits that have not been pushed. Do not push unless explicitly requested.
 
-Reusable improvements discovered here can be backported to the ROAD framework repo later.
+## Documentation
+
+Start with:
+
+- [Product Requirements](docs/prd.md)
+- [MVP Specification](docs/mvp-spec.md)
+- [API Contract](docs/api-contract.md)
+- [Architecture](docs/architecture.md)
+- [Site Configuration](docs/site-configuration.md)
+- [Deployment](docs/deployment.md)
+- [Implementation Plan](docs/implementation-plan.md)
+- [Data Model](docs/data-model.md)
+- [Analytics](docs/analytics.md)
+- [Transactional Email Queue](docs/transactional-email-queue.md)
+- [Semantic Site Search](docs/site-search.md)
+- [Hugo Content Indexing](docs/hugo-indexing.md)
+- [Security And Privacy](docs/security-and-privacy.md)
+- [Operations](docs/operations.md)
+- [Testing Strategy](docs/testing-strategy.md)
+- [Open Decisions](docs/open-decisions.md)
+- [Hardening Checklist](docs/hardening-checklist.md)
+
+Framework-level ROAD specs remain in `spec/` as reference material only. They are not the active ROAD Blogger product requirements.

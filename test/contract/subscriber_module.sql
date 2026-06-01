@@ -12,6 +12,9 @@
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET FEEDBACK OFF
 
+ALTER SESSION DISABLE PARALLEL DML;
+ALTER SESSION DISABLE PARALLEL QUERY;
+
 DECLARE
     -- --------------------------------------------------------
     -- Configuration
@@ -69,6 +72,7 @@ BEGIN
     DELETE FROM click_events    WHERE subscriber_id IN (SELECT subscriber_id FROM subscribers WHERE LOWER(email) = LOWER(l_test_email));
     DELETE FROM open_events     WHERE subscriber_id IN (SELECT subscriber_id FROM subscribers WHERE LOWER(email) = LOWER(l_test_email));
     DELETE FROM send_recipients WHERE subscriber_id IN (SELECT subscriber_id FROM subscribers WHERE LOWER(email) = LOWER(l_test_email));
+    DELETE FROM email_queue     WHERE subscriber_id IN (SELECT subscriber_id FROM subscribers WHERE LOWER(email) = LOWER(l_test_email));
     DELETE FROM subscribers     WHERE LOWER(email)  = LOWER(l_test_email);
     DELETE FROM suppression_list WHERE LOWER(email) = LOWER(l_test_email)
                                    OR LOWER(email)  = '[erased]';
@@ -147,6 +151,13 @@ BEGIN
 
     assert('Consent recorded', 'Y', l_consent_given);
     assert('Signup IP recorded', l_test_ip, l_signup_ip);
+    DECLARE l_count NUMBER; BEGIN
+        SELECT COUNT(*) INTO l_count
+        FROM   email_queue
+        WHERE  subscriber_id = l_sub_id
+        AND    email_type = 'CONFIRM_SUBSCRIPTION';
+        assert('Confirmation email queued', '1', TO_CHAR(l_count));
+    END;
 
     -- ============================================================
     -- Test 4: Duplicate subscribe (same email, PENDING)
@@ -168,6 +179,14 @@ BEGIN
     DECLARE l_count NUMBER; BEGIN
         SELECT COUNT(*) INTO l_count FROM subscribers WHERE LOWER(email) = LOWER(l_test_email);
         assert('Duplicate subscribe: still only one record', '1', TO_CHAR(l_count));
+    END;
+    DECLARE l_count NUMBER; BEGIN
+        SELECT COUNT(*) INTO l_count
+        FROM   email_queue
+        WHERE  subscriber_id = l_sub_id
+        AND    email_type = 'CONFIRM_SUBSCRIPTION'
+        AND    status in ('PENDING', 'IN_PROGRESS', 'FAILED');
+        assert('Duplicate subscribe: still only one active queue row', '1', TO_CHAR(l_count));
     END;
 
     -- ============================================================

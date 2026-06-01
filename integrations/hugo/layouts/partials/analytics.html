@@ -3,4 +3,7 @@
   Usage: include near the end of the public base layout:
     {{ partial "analytics.html" . }}
 */}}
+<script>
+  window.ROAD_BLOGGER_ANALYTICS_ENDPOINT = '{{ site.Params.roadBlogger.analyticsEndpoint | default "/ords/roadblogdev/analytics/pageview" }}';
+</script>
 <script src="/js/analytics.js" defer></script>

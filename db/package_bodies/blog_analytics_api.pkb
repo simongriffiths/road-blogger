@@ -1,5 +1,4 @@
-create or replace package body blog_analytics as
-
+create or replace package body blog_analytics_api as
   function clean_varchar(
     p_value in varchar2,
     p_max   in pls_integer
@@ -17,6 +16,7 @@ create or replace package body blog_analytics as
     if p_json is not null and p_json.has(p_key) then
       return clean_varchar(p_json.get_string(p_key), p_max);
     end if;
+
     return null;
   exception
     when others then
@@ -31,6 +31,7 @@ create or replace package body blog_analytics as
     if p_json is not null and p_json.has(p_key) then
       return p_json.get_number(p_key);
     end if;
+
     return null;
   exception
     when others then
@@ -42,7 +43,7 @@ create or replace package body blog_analytics as
   ) return varchar2 is
     l_origin varchar2(2000) := clean_varchar(p_origin, 2000);
   begin
-    if l_origin = c_allowed_origin then
+    if l_origin is not null and app_config_api.is_origin_allowed(l_origin) then
       return l_origin;
     end if;
 
@@ -172,6 +173,5 @@ create or replace package body blog_analytics as
     when others then
       rollback;
   end record_pageview;
-
-end blog_analytics;
+end blog_analytics_api;
 /

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var endpoint = '/ords/blog/analytics/pageview';
+  var endpoint = window.ROAD_BLOGGER_ANALYTICS_ENDPOINT || '/ords/roadblogdev/analytics/pageview';
 
   function timezone() {
     try {
