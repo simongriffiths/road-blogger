@@ -16,7 +16,7 @@ Use this before a real public deployment.
 - [ ] Public website is hosted outside ADB.
 - [ ] Static pages, assets, RSS, and sitemap are served by GitHub Pages or chosen static host.
 - [ ] Public site does not require database availability to render.
-- [ ] Subscribe, analytics, and search snippets use configured endpoints.
+- [x] Subscribe, analytics, and search snippets use configured endpoints.
 - [ ] Privacy page is published and linked from subscribe form.
 
 ## Front-Door Routing

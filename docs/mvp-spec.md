@@ -142,6 +142,7 @@ No SQL*Loader. No thick client dependency.
 
 ```text
 Browser
+  -> static Hugo search partial and JavaScript
   -> GET /search?query=...
   -> ORDS
   -> site_search_api.search

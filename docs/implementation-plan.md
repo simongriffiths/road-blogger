@@ -132,26 +132,39 @@ Gate:
 
 Gate:
 
-- [ ] Search returns page-level results from indexed Hugo Markdown content.
+- [x] Search returns page-level results from indexed Hugo Markdown content.
 
 ## Phase 8: Hugo Markdown Indexer
 
-- [ ] Create indexer script.
-- [ ] Parse front matter.
-- [ ] Skip drafts.
-- [ ] Skip future-dated content unless configured.
-- [ ] Derive canonical URL paths.
-- [ ] Normalize body text.
-- [ ] Compute stable content hashes.
-- [ ] Upload through generated SQL and `bin/run-sql.sh`.
-- [ ] Mark missing pages stale.
-- [ ] Add fixture-based tests.
+- [x] Create indexer script.
+- [x] Parse front matter.
+- [x] Skip drafts.
+- [x] Skip future-dated content unless configured.
+- [x] Derive canonical URL paths.
+- [x] Normalize body text.
+- [x] Compute stable content hashes.
+- [x] Upload through generated SQL and `bin/run-sql.sh`.
+- [x] Mark missing pages stale.
+- [x] Add fixture-based tests.
 
 Gate:
 
-- [ ] Published Hugo content can be indexed without SQL*Loader or thick client dependencies.
+- [x] Published Hugo content can be indexed without SQL*Loader or thick client dependencies.
 
-## Phase 9: Minimal Admin/Status
+## Phase 9: Static Site Search Integration
+
+- [x] Add reusable Hugo search partial.
+- [x] Add browser JavaScript that calls `/search?query=...`.
+- [x] Add optional Hugo `/search/` content page.
+- [x] Add search shortcode wrapper.
+- [x] Add loading, empty, and error states.
+- [x] Add static snippet test.
+
+Gate:
+
+- [x] Static Hugo page can call the ROAD Blogger search endpoint and render returned links.
+
+## Phase 10: Minimal Admin/Status
 
 - [ ] Decide admin authentication model.
 - [ ] Add `/api/status`.
@@ -166,7 +179,7 @@ Gate:
 
 - [ ] Admin/status endpoints expose operational state and are protected.
 
-## Phase 10: End-To-End Validation
+## Phase 11: End-To-End Validation
 
 - [ ] Static site can call subscribe endpoint.
 - [ ] Confirmation email is queued and processed.

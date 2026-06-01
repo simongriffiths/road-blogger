@@ -182,6 +182,35 @@ GET /ords/<site>/search?query=<query>
 
 The endpoint returns page-level results, not raw chunks.
 
+## Static Site Integration
+
+The static site uses a reusable Hugo partial and browser-side JavaScript to call the search endpoint only when the reader searches. Public pages still render without ADB.
+
+Files:
+
+```text
+integrations/hugo/layouts/partials/search.html
+integrations/hugo/layouts/shortcodes/search.html
+integrations/hugo/static/js/search.js
+integrations/hugo/content/search.md
+```
+
+The partial sets:
+
+```text
+window.ROAD_BLOGGER_SEARCH_ENDPOINT
+window.ROAD_BLOGGER_SEARCH_LIMIT
+```
+
+The JavaScript:
+
+- listens for search form submit and input changes
+- debounces input searches
+- calls `/search?query=...&limit=...`
+- renders returned page links and snippets
+- handles loading, empty, and error states
+- avoids cookies and browser storage
+
 ## Response
 
 ```json

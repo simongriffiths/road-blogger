@@ -108,9 +108,11 @@ Required:
 
 - analytics script syntax check
 - subscribe script syntax check
+- search script syntax check
 - endpoint URL is configurable
 - analytics uses `sendBeacon` when available
 - analytics falls back to `fetch` keepalive
+- search script renders returned links
 - snippet failure does not throw uncaught errors
 
 ## Static Checks

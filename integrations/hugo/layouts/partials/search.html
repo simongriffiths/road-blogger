@@ -1,0 +1,29 @@
+{{/*
+  Partial: search.html
+  Usage: {{ partial "search.html" . }}
+  Drop into a Hugo search page or any layout.
+*/}}
+<div class="road-search" id="road-search">
+  <form class="road-search__form" id="road-search-form" role="search">
+    <label class="road-search__label" for="road-search-query">Search</label>
+    <div class="road-search__controls">
+      <input class="road-search__input"
+             id="road-search-query"
+             name="query"
+             type="search"
+             autocomplete="off"
+             minlength="2"
+             placeholder="Search articles">
+      <button class="road-search__submit" id="road-search-submit" type="submit">Search</button>
+    </div>
+  </form>
+
+  <div class="road-search__status" id="road-search-status" role="status" aria-live="polite"></div>
+  <div class="road-search__results" id="road-search-results"></div>
+</div>
+
+<script>
+  window.ROAD_BLOGGER_SEARCH_ENDPOINT = '{{ site.Params.roadBlogger.searchEndpoint | default "/ords/roadblogdev/search" }}';
+  window.ROAD_BLOGGER_SEARCH_LIMIT = {{ site.Params.roadBlogger.searchLimit | default 10 }};
+</script>
+<script src="/js/search.js" defer></script>

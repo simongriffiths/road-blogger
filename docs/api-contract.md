@@ -348,8 +348,14 @@ Behaviour:
 - Returns page-level results.
 - Does not return raw chunk IDs.
 - Does not generate answers.
-- Empty or too-short queries should return `400` or an empty result, to be decided before implementation.
+- Empty or too-short queries return `400`.
 - The endpoint should have basic abuse protection before public production use.
+
+Static-site usage:
+
+- The Hugo search partial renders the form and result container.
+- `integrations/hugo/static/js/search.js` calls this endpoint with `query` and `limit`.
+- Returned `url` values are site-relative links rendered by the browser.
 
 ## Newsletter Tracking Endpoints
 
