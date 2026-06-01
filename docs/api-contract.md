@@ -383,17 +383,63 @@ Current internal ORDS base for reporting:
 Initial read-only/reporting endpoints:
 
 ```text
+GET /admin/status
 GET /admin/reports/analytics/daily
 GET /admin/reports/analytics/top-pages
 GET /admin/reports/analytics/referrers
 GET /admin/reports/analytics/countries
 GET /admin/reports/email-queue/summary
+GET /admin/reports/search/status
+GET /admin/reports/subscribers/summary
 GET /admin/reports/subscribers/growth
+```
+
+### GET /admin/status
+
+Returns one JSON health snapshot for the site schema:
+
+```json
+{
+  "generated_at_utc": "2026-06-01T09:00:00Z",
+  "invalid_objects": { "count": 0 },
+  "config": { "count": 16 },
+  "subscribers": {
+    "total": 10,
+    "active": 8,
+    "pending": 1,
+    "unsubscribed": 1,
+    "suppressed": 0
+  },
+  "email_queue": {
+    "pending": 0,
+    "in_progress": 0,
+    "sent": 10,
+    "failed": 0
+  },
+  "analytics": { "events": 120 },
+  "search": {
+    "pages": 40,
+    "stale_pages": 0,
+    "chunks": 180,
+    "embedded_chunks": 180,
+    "latest_import_status": "COMPLETE",
+    "latest_import_started_at_utc": "2026-06-01T08:44:00Z",
+    "latest_import_completed_at_utc": "2026-06-01T08:45:00Z"
+  }
+}
 ```
 
 ### GET /admin/reports/email-queue/summary
 
 Returns `V_EMAIL_QUEUE_SUMMARY` as an ORDS collection feed.
+
+### GET /admin/reports/search/status
+
+Returns `V_SEARCH_INDEX_STATUS` as an ORDS collection feed.
+
+### GET /admin/reports/subscribers/summary
+
+Returns subscriber counts grouped by subscriber status. The endpoint does not return email addresses or subscriber-level records.
 
 ### GET /admin/reports/analytics/daily
 
@@ -415,7 +461,7 @@ Returns `V_ANALYTICS_COUNTRIES` as an ORDS collection feed.
 
 Returns `V_SUBSCRIBER_GROWTH` as an ORDS collection feed.
 
-### GET /api/search/status
+### Deferred: GET /api/search/status
 
 Response:
 

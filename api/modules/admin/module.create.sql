@@ -191,6 +191,34 @@ END;
 BEGIN
     ORDS.DEFINE_TEMPLATE(
         p_module_name => 'admin',
+        p_pattern     => 'status'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'status',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_PLSQL,
+        p_source      => q'[
+DECLARE
+    l_result CLOB;
+BEGIN
+    l_result := admin_status_api.status_json;
+
+    OWA_UTIL.status_line(200, 'OK', FALSE);
+    OWA_UTIL.mime_header('application/json', FALSE);
+    HTP.p('Cache-Control: no-store');
+    OWA_UTIL.http_header_close();
+    HTP.prn(l_result);
+END;
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
         p_pattern     => 'reports/analytics/daily'
     );
 
@@ -204,6 +232,31 @@ BEGIN
                    view_count
               from v_analytics_daily_views
              order by view_date_utc desc
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/search/status'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/search/status',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select status,
+                   page_count,
+                   chunk_count,
+                   embedded_chunk_count,
+                   to_char(oldest_indexed_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as oldest_indexed_at_utc,
+                   to_char(newest_indexed_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as newest_indexed_at_utc
+              from v_search_index_status
+             order by status
         ]'
     );
 END;
@@ -297,6 +350,28 @@ BEGIN
                    to_char(last_updated_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as last_updated_ts_utc
               from v_email_queue_summary
              order by email_type, status
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/subscribers/summary'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/subscribers/summary',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select status,
+                   count(*) as subscriber_count
+              from subscribers
+             group by status
+             order by status
         ]'
     );
 END;

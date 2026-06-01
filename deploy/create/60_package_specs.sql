@@ -3,6 +3,7 @@ whenever sqlerror exit sql.sqlcode rollback
 
 prompt === deploy package specs ===
 @db/package_specs/app_config.pks
+@db/package_specs/admin_status_api.pks
 @db/package_specs/ui_assets_api.pks
 @db/package_specs/blog_analytics_api.pks
 @db/package_specs/site_search_api.pks

@@ -81,15 +81,10 @@ Current leaning:
 
 ### Admin Auth
 
-Decision needed:
+Decision:
 
-- ORDS first-party auth
-- JWT validated by ORDS
-- temporary dev scaffold
-
-Current leaning:
-
-- decide before expanding admin APIs beyond read-only status
+- use ORDS First Party Auth for protected admin/status APIs in the MVP
+- defer JWT or custom admin authentication until the admin surface expands beyond read-only operational status
 
 ## Search
 

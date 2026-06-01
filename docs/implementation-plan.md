@@ -166,18 +166,18 @@ Gate:
 
 ## Phase 10: Minimal Admin/Status
 
-- [ ] Decide admin authentication model.
-- [ ] Add `/api/status`.
-- [ ] Add `/api/subscribers/summary`.
-- [ ] Add `/api/email-queue/summary`.
-- [ ] Add `/api/analytics/daily`.
-- [ ] Add `/api/search/status`.
-- [ ] Add unauthenticated rejection tests.
-- [ ] Defer full admin UI until backend status APIs are stable.
+- [x] Decide admin authentication model.
+- [x] Add `/admin/status`.
+- [x] Add `/admin/reports/subscribers/summary`.
+- [x] Add `/admin/reports/email-queue/summary`.
+- [x] Add `/admin/reports/analytics/daily`.
+- [x] Add `/admin/reports/search/status`.
+- [x] Add unauthenticated rejection tests.
+- [x] Defer full admin UI until backend status APIs are stable.
 
 Gate:
 
-- [ ] Admin/status endpoints expose operational state and are protected.
+- [x] Admin/status endpoints expose operational state and are protected.
 
 ## Phase 11: End-To-End Validation
 
@@ -202,12 +202,12 @@ These are tracked in more detail in `docs/open-decisions.md`.
 
 - [ ] Subscribe content type: `application/json` or `text/plain` JSON.
 - [ ] Short search query behaviour: empty result or `400`.
-- [ ] Admin auth model.
-- [ ] Embedding provider/model.
-- [ ] Vector index type and dimensions.
-- [ ] Legacy endpoint alias strategy.
+- [x] Admin auth model.
+- [x] Embedding provider/model.
+- [x] Vector index type and dimensions.
+- [x] Legacy endpoint alias strategy.
 - [ ] First front-door/static-host routing provider.
 
 ## Current Next Step
 
-Hold before starting Phase 7 semantic site search.
+Start Phase 11 end-to-end validation.
