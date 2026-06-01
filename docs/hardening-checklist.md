@@ -82,7 +82,7 @@ Use this before a real public deployment.
 - [ ] Unchanged pages are not rechunked unnecessarily.
 - [ ] Changed pages are rechunked and re-embedded.
 - [ ] Deleted/stale pages are marked or removed according to the chosen policy.
-- [ ] Vector index exists after embedding dimensions are final.
+- [x] Vector index exists after embedding dimensions are final.
 - [ ] Search endpoint returns page-level JSON results.
 - [ ] Empty or very short queries are handled safely.
 - [ ] Search endpoint has basic abuse/rate controls if exposed publicly.

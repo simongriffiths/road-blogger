@@ -14,6 +14,7 @@ begin
        'V_ANALYTICS_REFERRERS',
        'V_ANALYTICS_TOP_PAGES',
        'V_ANALYTICS_DAILY_VIEWS',
+       'V_SEARCH_INDEX_STATUS',
        'V_ACTIVE_SUBSCRIBERS'
      )
   ) loop

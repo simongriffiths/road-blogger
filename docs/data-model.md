@@ -261,7 +261,11 @@ Searchable chunks for semantic search.
 Expected index:
 
 ```text
-Vector index on SITE_PAGE_CHUNKS.embedding
+HNSW vector index on `SITE_PAGE_CHUNKS.embedding` using cosine distance:
+
+```text
+IDX_SITE_PAGE_CHUNKS_EMBEDDING_HNSW
+```
 ```
 
 Oracle Text indexes may be added later for hybrid search.

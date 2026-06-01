@@ -119,16 +119,16 @@ Gate:
 
 - [x] Verify Free ADB vector feature support.
 - [x] Confirm embedding provider/model.
-- [ ] Add `SITE_SEARCH_IMPORT_RUNS`.
-- [ ] Add `SITE_PAGES`.
-- [ ] Add `SITE_PAGE_CHUNKS`.
-- [ ] Add `site_search_api`.
-- [ ] Add chunking logic.
-- [ ] Add embedding generation.
-- [ ] Add vector index.
-- [ ] Add public `/search` endpoint.
-- [ ] Add SQL contract tests.
-- [ ] Add endpoint tests.
+- [x] Add `SITE_SEARCH_IMPORT_RUNS`.
+- [x] Add `SITE_PAGES`.
+- [x] Add `SITE_PAGE_CHUNKS`.
+- [x] Add `site_search_api`.
+- [x] Add chunking logic.
+- [x] Add embedding generation.
+- [x] Add vector index.
+- [x] Add public `/search` endpoint.
+- [x] Add SQL contract tests.
+- [x] Add endpoint tests.
 
 Gate:
 

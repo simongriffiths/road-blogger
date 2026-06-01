@@ -10,3 +10,4 @@ prompt === deploy views ===
 @db/views/v_analytics_top_pages.create.sql
 @db/views/v_analytics_referrers.create.sql
 @db/views/v_analytics_countries.create.sql
+@db/views/v_search_index_status.create.sql

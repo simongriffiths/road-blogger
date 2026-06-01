@@ -14,6 +14,10 @@ prompt === deploy indexes ===
 @db/indexes/idx_analytics_events_ts.create.sql
 @db/indexes/idx_analytics_events_path_ts.create.sql
 @db/indexes/idx_analytics_events_country_ts.create.sql
+@db/indexes/idx_site_pages_status.create.sql
+@db/indexes/idx_site_pages_source.create.sql
+@db/indexes/idx_site_page_chunks_page.create.sql
+@db/indexes/idx_site_page_chunks_embedding_hnsw.create.sql
 @db/indexes/idx_sr_send_status.create.sql
 @db/indexes/idx_sr_open_token.create.sql
 @db/indexes/idx_sr_unsub_token.create.sql

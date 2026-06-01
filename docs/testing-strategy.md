@@ -23,9 +23,6 @@ Existing:
 - `test/contract/subscriber_module.sql`
 - `test/contract/app_config_module.sql`
 - `test/contract/email_queue_module.sql`
-
-Planned:
-
 - `test/contract/analytics_module.sql`
 - `test/contract/site_search_module.sql`
 
@@ -57,7 +54,7 @@ Required public endpoint tests:
 - `GET /confirm?token=...`
 - `GET /unsubscribe?token=...`
 - `POST /analytics/pageview`
-- `GET /search?q=...`
+- `GET /search?query=...`
 
 Required admin/status endpoint tests:
 
@@ -76,6 +73,10 @@ Required:
 - subscribe direct cross-origin behaviour matches the chosen content type
 
 ## Hugo Indexer Tests
+
+Existing:
+
+- `test/indexer/index-hugo-content.sh`
 
 Test with fixture content:
 

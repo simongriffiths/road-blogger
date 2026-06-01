@@ -193,7 +193,7 @@ Hugo Markdown
 
 ```text
 Browser
-  -> GET /search?q=...
+  -> GET /search?query=...
   -> ORDS
   -> site_search_api.search
   -> query embedding

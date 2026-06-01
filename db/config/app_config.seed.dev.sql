@@ -14,7 +14,7 @@ begin
   app_config_api.set_value('EMAIL_REPLY_TO', '');
   app_config_api.set_value('EMAIL_FROM_NAME', 'ROAD Blogger');
   app_config_api.set_value('EMBEDDING_PROVIDER', 'database');
-  app_config_api.set_value('EMBEDDING_MODEL', 'ALL_MINILM_L6_V2');
+  app_config_api.set_value('EMBEDDING_MODEL', 'ALL_MINILM_L12_V2');
   app_config_api.set_value('EMBEDDING_DIMENSIONS', '384');
   app_config_api.set_value('EMBEDDING_DISTANCE', 'COSINE');
   app_config_api.set_value('EMBEDDING_CREDENTIAL', '');

@@ -17,10 +17,35 @@ Required:
 Optional future inputs:
 
 ```text
---base-url <url>
---language <code>
 --include-section <section>
 --exclude-section <section>
+```
+
+Implemented command:
+
+```bash
+bin/index-hugo-content.sh --env dev --content-root ../site/content
+```
+
+Useful validation mode:
+
+```bash
+bin/index-hugo-content.sh \
+  --env dev \
+  --content-root test/fixtures/hugo-content \
+  --output-sql /tmp/index_hugo_content.sql \
+  --dry-run
+```
+
+Implemented optional inputs:
+
+```text
+--base-url <url>
+--language <code>
+--source-label <label>
+--include-future
+--output-sql <file>
+--dry-run
 ```
 
 ## Supported Front Matter
@@ -107,12 +132,13 @@ Package-level operations:
 ```sql
 site_search_api.begin_import(...);
 site_search_api.upsert_page(...);
-site_search_api.mark_missing_pages(...);
+site_search_api.clear_page_chunks(...);
+site_search_api.upsert_chunk(...);
 site_search_api.complete_import(...);
 site_search_api.fail_import(...);
 ```
 
-The exact package signature will be defined during implementation.
+`site_search_api.complete_import` marks previously published pages as `STALE` when they are not present in the current import run.
 
 ## Chunking
 
@@ -124,7 +150,7 @@ Initial rules:
 - use small overlap between chunks
 - avoid creating chunks from very short boilerplate
 
-Chunking can happen in PL/SQL after upload so the indexer remains mostly a parser/uploader.
+The MVP chunker runs in the indexer before upload. It preserves simple heading context, chunks by paragraph/word count, and lets the database generate embeddings as chunks are upserted.
 
 ## Deletions And Stale Pages
 
@@ -165,3 +191,9 @@ The indexer should report:
 - errors
 
 Exit non-zero on parse/upload failure.
+
+Fixture test:
+
+```bash
+test/indexer/index-hugo-content.sh
+```

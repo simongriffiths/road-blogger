@@ -16,6 +16,9 @@ begin
        'RATE_LIMIT_LOG',
        'SUPPRESSION_LIST',
        'SUBSCRIBERS',
+       'SITE_PAGE_CHUNKS',
+       'SITE_PAGES',
+       'SITE_SEARCH_IMPORT_RUNS',
        'ANALYTICS_EVENTS',
        'UI_ASSETS',
        'APP_CONFIG'
@@ -30,9 +33,12 @@ begin
        when 'RATE_LIMIT_LOG' then 7
        when 'SUPPRESSION_LIST' then 8
        when 'SUBSCRIBERS' then 9
-       when 'ANALYTICS_EVENTS' then 10
-       when 'UI_ASSETS' then 11
-       when 'APP_CONFIG' then 12
+       when 'SITE_PAGE_CHUNKS' then 10
+       when 'SITE_PAGES' then 11
+       when 'SITE_SEARCH_IMPORT_RUNS' then 12
+       when 'ANALYTICS_EVENTS' then 13
+       when 'UI_ASSETS' then 14
+       when 'APP_CONFIG' then 15
      end
   ) loop
     execute immediate 'drop table ' || dbms_assert.simple_sql_name(t.table_name) || ' cascade constraints purge';

@@ -60,7 +60,7 @@ Public preferred:
 POST /subscribe
 GET  /unsubscribe
 POST /analytics/pageview
-GET  /search?q=...
+GET  /search?query=...
 ```
 
 Internal ORDS preferred:
@@ -69,7 +69,7 @@ Internal ORDS preferred:
 POST /ords/<site>/subscribe
 GET  /ords/<site>/unsubscribe
 POST /ords/<site>/analytics/pageview
-GET  /ords/<site>/search?q=...
+GET  /ords/<site>/search?query=...
 ```
 
 Admin APIs may use a deeper structure where useful:
@@ -142,7 +142,7 @@ No SQL*Loader. No thick client dependency.
 
 ```text
 Browser
-  -> GET /search?q=...
+  -> GET /search?query=...
   -> ORDS
   -> site_search_api.search
   -> generate query embedding
@@ -207,6 +207,6 @@ Required endpoint tests:
 - `POST /subscribe`
 - `GET /unsubscribe`
 - `POST /analytics/pageview`
-- `GET /search?q=...`
+- `GET /search?query=...`
 
 Hosted endpoint tests require `ROAD_ORDS_HOST`.

@@ -20,7 +20,7 @@ POST /subscribe
 GET  /confirm?token=...
 GET  /unsubscribe?token=...
 POST /analytics/pageview
-GET  /search?q=...
+GET  /search?query=...
 ```
 
 Preferred internal ORDS URLs:
@@ -30,7 +30,7 @@ POST /ords/<site-alias>/subscribe
 GET  /ords/<site-alias>/confirm?token=...
 GET  /ords/<site-alias>/unsubscribe?token=...
 POST /ords/<site-alias>/analytics/pageview
-GET  /ords/<site-alias>/search?q=...
+GET  /ords/<site-alias>/search?query=...
 ```
 
 Protected admin/status APIs may use a deeper structure:
@@ -306,7 +306,7 @@ Returns semantic page search results for indexed Hugo content.
 Internal ORDS:
 
 ```text
-GET /ords/<site-alias>/search?q=<query>&limit=10
+GET /ords/<site-alias>/search?query=<query>&limit=10
 ```
 
 Authentication:
@@ -319,7 +319,7 @@ Query parameters:
 
 | Parameter | Required | Default | Notes |
 |---|---:|---:|---|
-| `q` | Yes | | Search query |
+| `query` | Yes | | Search query. Do not use `q`; ORDS reserves it for framework query filtering on ADB. |
 | `limit` | No | `10` | Suggested max `20` |
 
 Success response:

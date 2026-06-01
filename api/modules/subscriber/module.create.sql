@@ -279,6 +279,61 @@ END;
 -- ------------------------------------------------------------
 BEGIN
     ORDS.DEFINE_TEMPLATE(
+        p_module_name    => 'subscriber',
+        p_pattern        => 'search'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name    => 'subscriber',
+        p_pattern        => 'search',
+        p_method         => 'GET',
+        p_source_type    => ORDS.SOURCE_TYPE_PLSQL,
+        p_source         => '
+DECLARE
+    l_result CLOB;
+    l_limit  NUMBER;
+BEGIN
+    BEGIN
+        l_limit := TO_NUMBER(:limit);
+    EXCEPTION
+        WHEN OTHERS THEN
+            l_limit := NULL;
+    END;
+
+    l_result := site_search_api.search_json(
+        p_query => :query,
+        p_limit => l_limit
+    );
+
+    OWA_UTIL.status_line(200, ''OK'', FALSE);
+    OWA_UTIL.mime_header(''application/json'', FALSE);
+    HTP.p(''Cache-Control: no-store'');
+    OWA_UTIL.http_header_close();
+    HTP.prn(l_result);
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE = -20130 THEN
+            OWA_UTIL.status_line(400, ''Bad Request'', FALSE);
+            OWA_UTIL.mime_header(''application/json'', FALSE);
+            HTP.p(''Cache-Control: no-store'');
+            OWA_UTIL.http_header_close();
+            HTP.prn(''{"error":"Search query must be at least 2 characters."}'');
+        ELSE
+            RAISE;
+        END IF;
+END;
+        '
+    );
+END;
+/
+
+-- ------------------------------------------------------------
+-- GET /tracker/click?s=send_id&l=link_token&r=recipient_token
+-- Click redirect. Records click, issues 302 to original URL.
+-- Falls back to blog home if token invalid.
+-- ------------------------------------------------------------
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
         p_module_name    => 'tracker',
         p_pattern        => 'click'
     );

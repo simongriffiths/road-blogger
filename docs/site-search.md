@@ -68,7 +68,7 @@ Decision:
 - use Oracle's prebuilt `all_MiniLM_L12_v2` model for the MVP, registered as `ALL_MINILM_L12_V2`
 - store embeddings in native `VECTOR(384, FLOAT32)` columns
 - use cosine distance
-- add a vector index after the model load and table design are verified
+- use an HNSW vector index on `SITE_PAGE_CHUNKS.embedding`
 
 Important constraint: do not use the raw Hugging Face `sentence-transformers/all-MiniLM-L6-v2` ONNX export for the database model. The raw transformer export does not include the string-input/tokenisation pipeline shape expected by Oracle AI Database in-database embedding generation. The validated path is an augmented ONNX model that accepts text input and returns the embedding vector directly.
 
@@ -146,6 +146,15 @@ EMBEDDING_DISTANCE=COSINE
 
 The normal app deploy should validate that the configured model exists before search indexing runs, but should not load the model itself.
 
+Vector index:
+
+```sql
+create vector index idx_site_page_chunks_embedding_hnsw
+  on site_page_chunks (embedding)
+  organization inmemory neighbor graph
+  distance cosine;
+```
+
 ## Chunking
 
 Initial chunking can be simple:
@@ -162,13 +171,13 @@ The package should rechunk only changed pages.
 Preferred public endpoint:
 
 ```text
-GET /search?q=<query>
+GET /search?query=<query>
 ```
 
 Preferred internal ORDS endpoint:
 
 ```text
-GET /ords/<site>/search?q=<query>
+GET /ords/<site>/search?query=<query>
 ```
 
 The endpoint returns page-level results, not raw chunks.
