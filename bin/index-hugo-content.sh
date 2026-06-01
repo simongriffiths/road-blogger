@@ -13,6 +13,11 @@ Options:
   --source-label <label>   Label recorded on the import run.
   --base-url <url>         Optional canonical URL base.
   --language <code>        Default language when front matter does not specify one.
+  --default-language <code>
+                          Hugo defaultContentLanguage; strips this top-level
+                          language folder unless --default-language-in-subdir is set.
+  --default-language-in-subdir
+                          Keep the default language folder in generated URLs.
   --include-future         Include future-dated content.
   --output-sql <file>      Write generated SQL to this file.
   --dry-run                Generate SQL and print summary, but do not execute it.
@@ -24,6 +29,8 @@ CONTENT_ROOT=""
 SOURCE_LABEL=""
 BASE_URL=""
 LANGUAGE=""
+DEFAULT_LANGUAGE=""
+DEFAULT_LANGUAGE_IN_SUBDIR="N"
 INCLUDE_FUTURE="N"
 OUTPUT_SQL=""
 DRY_RUN="N"
@@ -54,6 +61,15 @@ while [[ $# -gt 0 ]]; do
       [[ $# -ge 2 ]] || { usage; exit 2; }
       LANGUAGE="$2"
       shift 2
+      ;;
+    --default-language)
+      [[ $# -ge 2 ]] || { usage; exit 2; }
+      DEFAULT_LANGUAGE="$2"
+      shift 2
+      ;;
+    --default-language-in-subdir)
+      DEFAULT_LANGUAGE_IN_SUBDIR="Y"
+      shift
       ;;
     --include-future)
       INCLUDE_FUTURE="Y"
@@ -134,6 +150,14 @@ fi
 
 if [[ -n "${LANGUAGE}" ]]; then
   NODE_ARGS+=("--language" "${LANGUAGE}")
+fi
+
+if [[ -n "${DEFAULT_LANGUAGE}" ]]; then
+  NODE_ARGS+=("--default-language" "${DEFAULT_LANGUAGE}")
+fi
+
+if [[ "${DEFAULT_LANGUAGE_IN_SUBDIR}" = "Y" ]]; then
+  NODE_ARGS+=("--default-language-in-subdir")
 fi
 
 if [[ "${INCLUDE_FUTURE}" = "Y" ]]; then

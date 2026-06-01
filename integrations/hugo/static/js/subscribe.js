@@ -7,6 +7,16 @@
   'use strict';
 
   const ORDS_ENDPOINT = window.ROAD_BLOGGER_SUBSCRIBE_ENDPOINT || '/ords/roadblogdev/subscribe';
+  const MESSAGES = Object.assign({
+    loading: 'Subscribing...',
+    submit: 'Subscribe',
+    missingEmail: 'Please enter your email address.',
+    missingConsent: 'Please confirm you agree to receive emails.',
+    success: 'Check your inbox to confirm your subscription.',
+    invalidEmail: 'Please enter a valid email address.',
+    genericError: 'Something went wrong. Please try again.',
+    connectError: 'Could not connect. Please try again.'
+  }, window.ROAD_BLOGGER_SUBSCRIBE_MESSAGES || {});
 
   const form     = document.getElementById('subscribe-form');
   const status   = document.getElementById('sub-status');
@@ -22,7 +32,7 @@
 
   function setLoading(loading) {
     submit.disabled    = loading;
-    submit.textContent = loading ? 'Subscribing...' : 'Subscribe';
+    submit.textContent = loading ? MESSAGES.loading : MESSAGES.submit;
   }
 
   form.addEventListener('submit', async function (e) {
@@ -35,11 +45,11 @@
 
     // Client-side validation
     if (!email) {
-      setStatus('Please enter your email address.', 'error');
+      setStatus(MESSAGES.missingEmail, 'error');
       return;
     }
     if (!consent) {
-      setStatus('Please confirm you agree to receive emails.', 'error');
+      setStatus(MESSAGES.missingConsent, 'error');
       return;
     }
 
@@ -49,7 +59,7 @@
     try {
       const response = await fetch(ORDS_ENDPOINT, {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain' },
         body:    JSON.stringify({
           email:      email,
           first_name: name,
@@ -63,21 +73,15 @@
       if (response.ok && data.status === 'ok') {
         // Hide form, show success message
         form.style.display = 'none';
-        setStatus(
-          data.message || 'Check your inbox to confirm your subscription.',
-          'success'
-        );
+        setStatus(MESSAGES.success, 'success');
       } else if (data.status === 'invalid_email') {
-        setStatus('Please enter a valid email address.', 'error');
+        setStatus(MESSAGES.invalidEmail, 'error');
       } else {
-        setStatus(
-          data.message || 'Something went wrong. Please try again.',
-          'error'
-        );
+        setStatus(MESSAGES.genericError, 'error');
       }
 
     } catch (err) {
-      setStatus('Could not connect. Please try again.', 'error');
+      setStatus(MESSAGES.connectError, 'error');
       console.error('Subscribe error:', err);
     } finally {
       setLoading(false);

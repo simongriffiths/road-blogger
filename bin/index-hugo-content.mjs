@@ -49,9 +49,9 @@ for (const filePath of await findMarkdownFiles(contentRoot)) {
 
   const title = stringValue(frontMatter.title) || titleFromPath(relativePath);
   const description = stringValue(frontMatter.description);
-  const urlPath = deriveUrlPath(relativePath, frontMatter);
+  const urlPath = deriveUrlPath(relativePath, frontMatter, args);
   const canonicalUrl = args.baseUrl ? joinUrl(args.baseUrl, urlPath) : null;
-  const language = stringValue(frontMatter.lang) || args.language || null;
+  const language = stringValue(frontMatter.lang) || languageFromPath(relativePath) || args.language || null;
   const tagsJson = JSON.stringify({
     tags: arrayValue(frontMatter.tags),
     categories: arrayValue(frontMatter.categories),
@@ -101,7 +101,7 @@ for (const item of skipped) {
 }
 
 function usage() {
-  console.error('Usage: node bin/index-hugo-content.mjs --content-root <path> --output-sql <file> [--source-label <label>] [--base-url <url>] [--language <code>] [--include-future]');
+  console.error('Usage: node bin/index-hugo-content.mjs --content-root <path> --output-sql <file> [--source-label <label>] [--base-url <url>] [--language <code>] [--default-language <code>] [--default-language-in-subdir] [--include-future]');
 }
 
 function parseArgs(argv) {
@@ -126,6 +126,12 @@ function parseArgs(argv) {
         break;
       case '--language':
         result.language = requireValue(argv, ++i, arg);
+        break;
+      case '--default-language':
+        result.defaultLanguage = requireValue(argv, ++i, arg);
+        break;
+      case '--default-language-in-subdir':
+        result.defaultLanguageInSubdir = true;
         break;
       case '--include-future':
         result.includeFuture = true;
@@ -315,17 +321,27 @@ function normalizeBody(body) {
     .trim();
 }
 
-function deriveUrlPath(relativePath, frontMatter) {
+function deriveUrlPath(relativePath, frontMatter, options) {
   const explicitUrl = stringValue(frontMatter.url);
   if (explicitUrl) {
     return normalizeUrlPath(explicitUrl);
   }
 
   const parsed = path.posix.parse(relativePath);
-  const dir = parsed.dir;
+  const dirParts = parsed.dir.split('/').filter(Boolean);
+  const defaultLanguage = stringValue(options.defaultLanguage);
+
+  if (
+    defaultLanguage &&
+    !options.defaultLanguageInSubdir &&
+    dirParts[0] === defaultLanguage
+  ) {
+    dirParts.shift();
+  }
+
   const baseName = parsed.name === 'index' ? '' : parsed.name;
   const slug = stringValue(frontMatter.slug) || baseName;
-  const parts = [...dir.split('/').filter(Boolean), slug].filter(Boolean);
+  const parts = [...dirParts, slug].filter(Boolean);
   return normalizeUrlPath(`/${parts.join('/')}/`);
 }
 
@@ -377,6 +393,11 @@ function arrayValue(value) {
     return [];
   }
   return [String(value)];
+}
+
+function languageFromPath(relativePath) {
+  const firstPart = relativePath.split('/').filter(Boolean)[0] || '';
+  return /^[a-z]{2}(-[A-Za-z]{2})?$/.test(firstPart) ? firstPart : null;
 }
 
 function wordCount(text) {

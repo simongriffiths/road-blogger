@@ -54,8 +54,8 @@ BEGIN
         p_pattern        => 'subscribe',
         p_method         => 'POST',
         p_source_type    => ORDS.SOURCE_TYPE_PLSQL,
-        p_mimes_allowed  => 'application/json',
-        p_source         => '
+        p_mimes_allowed  => 'application/json,text/plain',
+        p_source         => q'[
 DECLARE
     l_body      CLOB    := :body_text;
     l_json      JSON_OBJECT_T;
@@ -66,14 +66,30 @@ DECLARE
     l_source    VARCHAR2(2000);
     l_status    VARCHAR2(50);
     l_message   VARCHAR2(500);
+    l_origin    VARCHAR2(2000) := :origin;
+    l_allowed   VARCHAR2(2000);
 BEGIN
+    IF l_origin IS NOT NULL AND app_config_api.is_origin_allowed(l_origin) THEN
+        l_allowed := l_origin;
+    END IF;
+
+    IF l_origin IS NOT NULL AND l_allowed IS NULL THEN
+        OWA_UTIL.status_line(403, 'Forbidden', FALSE);
+        OWA_UTIL.mime_header('application/json', FALSE);
+        HTP.p('Cache-Control: no-store');
+        HTP.p('Vary: Origin');
+        OWA_UTIL.http_header_close();
+        HTP.prn('{"status":"forbidden","message":"Origin is not allowed."}');
+        RETURN;
+    END IF;
+
     -- Parse JSON body
     l_json     := JSON_OBJECT_T.PARSE(l_body);
-    l_email    := l_json.get_string(''email'');
-    l_name     := l_json.get_string(''first_name'');
-    l_honeypot := l_json.get_string(''website'');   -- honeypot field
-    l_ip       := OWA_UTIL.get_cgi_env(''REMOTE_ADDR'');
-    l_source   := OWA_UTIL.get_cgi_env(''HTTP_REFERER'');
+    l_email    := l_json.get_string('email');
+    l_name     := l_json.get_string('first_name');
+    l_honeypot := l_json.get_string('website');   -- honeypot field
+    l_ip       := OWA_UTIL.get_cgi_env('REMOTE_ADDR');
+    l_source   := OWA_UTIL.get_cgi_env('HTTP_REFERER');
 
     sub_api.subscribe(
         p_email       => l_email,
@@ -86,18 +102,39 @@ BEGIN
     );
 
     -- Return JSON response
-    HTP.p(JSON_OBJECT(
-        ''status''  VALUE l_status,
-        ''message'' VALUE l_message
+    OWA_UTIL.status_line(
+        CASE l_status
+            WHEN 'ok'            THEN 200
+            WHEN 'invalid_email' THEN 400
+            ELSE                      500
+        END,
+        'OK',
+        FALSE
+    );
+    OWA_UTIL.mime_header('application/json', FALSE);
+    IF l_allowed IS NOT NULL THEN
+        HTP.p('Access-Control-Allow-Origin: ' || l_allowed);
+    END IF;
+    HTP.p('Cache-Control: no-store');
+    HTP.p('Vary: Origin');
+    OWA_UTIL.http_header_close();
+    HTP.prn(JSON_OBJECT(
+        'status'  VALUE l_status,
+        'message' VALUE l_message
     ));
-
-    :status_code := CASE l_status
-        WHEN ''ok''            THEN 200
-        WHEN ''invalid_email'' THEN 400
-        ELSE                        500
-    END;
 END;
-        '
+        ]'
+    );
+
+    ORDS.DEFINE_PARAMETER(
+        p_module_name        => 'subscriber',
+        p_pattern            => 'subscribe',
+        p_method             => 'POST',
+        p_name               => 'Origin',
+        p_bind_variable_name => 'origin',
+        p_source_type        => 'HEADER',
+        p_param_type         => 'STRING',
+        p_access_method      => 'IN'
     );
 END;
 /
@@ -288,11 +325,28 @@ BEGIN
         p_pattern        => 'search',
         p_method         => 'GET',
         p_source_type    => ORDS.SOURCE_TYPE_PLSQL,
-        p_source         => '
+        p_source         => q'[
 DECLARE
     l_result CLOB;
     l_limit  NUMBER;
+    l_origin VARCHAR2(2000) := :origin;
+    l_allowed VARCHAR2(2000);
+    l_language VARCHAR2(20) := :language;
 BEGIN
+    IF l_origin IS NOT NULL AND app_config_api.is_origin_allowed(l_origin) THEN
+        l_allowed := l_origin;
+    END IF;
+
+    IF l_origin IS NOT NULL AND l_allowed IS NULL THEN
+        OWA_UTIL.status_line(403, 'Forbidden', FALSE);
+        OWA_UTIL.mime_header('application/json', FALSE);
+        HTP.p('Cache-Control: no-store');
+        HTP.p('Vary: Origin');
+        OWA_UTIL.http_header_close();
+        HTP.prn('{"error":"Origin is not allowed."}');
+        RETURN;
+    END IF;
+
     BEGIN
         l_limit := TO_NUMBER(:limit);
     EXCEPTION
@@ -302,27 +356,58 @@ BEGIN
 
     l_result := site_search_api.search_json(
         p_query => :query,
-        p_limit => l_limit
+        p_limit => l_limit,
+        p_language => l_language
     );
 
-    OWA_UTIL.status_line(200, ''OK'', FALSE);
-    OWA_UTIL.mime_header(''application/json'', FALSE);
-    HTP.p(''Cache-Control: no-store'');
+    OWA_UTIL.status_line(200, 'OK', FALSE);
+    OWA_UTIL.mime_header('application/json', FALSE);
+    IF l_allowed IS NOT NULL THEN
+        HTP.p('Access-Control-Allow-Origin: ' || l_allowed);
+    END IF;
+    HTP.p('Cache-Control: no-store');
+    HTP.p('Vary: Origin');
     OWA_UTIL.http_header_close();
     HTP.prn(l_result);
 EXCEPTION
     WHEN OTHERS THEN
         IF SQLCODE = -20130 THEN
-            OWA_UTIL.status_line(400, ''Bad Request'', FALSE);
-            OWA_UTIL.mime_header(''application/json'', FALSE);
-            HTP.p(''Cache-Control: no-store'');
+            OWA_UTIL.status_line(400, 'Bad Request', FALSE);
+            OWA_UTIL.mime_header('application/json', FALSE);
+            IF l_allowed IS NOT NULL THEN
+                HTP.p('Access-Control-Allow-Origin: ' || l_allowed);
+            END IF;
+            HTP.p('Cache-Control: no-store');
+            HTP.p('Vary: Origin');
             OWA_UTIL.http_header_close();
-            HTP.prn(''{"error":"Search query must be at least 2 characters."}'');
+            HTP.prn('{"error":"Search query must be at least 2 characters."}');
         ELSE
             RAISE;
         END IF;
 END;
-        '
+        ]'
+    );
+
+    ORDS.DEFINE_PARAMETER(
+        p_module_name        => 'subscriber',
+        p_pattern            => 'search',
+        p_method             => 'GET',
+        p_name               => 'Origin',
+        p_bind_variable_name => 'origin',
+        p_source_type        => 'HEADER',
+        p_param_type         => 'STRING',
+        p_access_method      => 'IN'
+    );
+
+    ORDS.DEFINE_PARAMETER(
+        p_module_name        => 'subscriber',
+        p_pattern            => 'search',
+        p_method             => 'GET',
+        p_name               => 'language',
+        p_bind_variable_name => 'language',
+        p_source_type        => 'URI',
+        p_param_type         => 'STRING',
+        p_access_method      => 'IN'
     );
 END;
 /

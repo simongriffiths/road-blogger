@@ -57,7 +57,7 @@ Rules:
 - include development origins explicitly
 - distinguish same-origin front-door mode from direct cross-origin mode
 
-Analytics uses `text/plain` JSON to avoid preflight. Subscribe may use `application/json`, which requires preflight in direct cross-origin mode.
+Analytics and subscribe use `text/plain` JSON from browser integrations to avoid preflight. Subscribe also accepts `application/json` for non-browser clients.
 
 ## Cache Safety
 

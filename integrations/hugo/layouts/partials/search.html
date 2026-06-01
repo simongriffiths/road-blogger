@@ -25,5 +25,15 @@
 <script>
   window.ROAD_BLOGGER_SEARCH_ENDPOINT = '{{ site.Params.roadBlogger.searchEndpoint | default "/ords/roadblogdev/search" }}';
   window.ROAD_BLOGGER_SEARCH_LIMIT = {{ site.Params.roadBlogger.searchLimit | default 10 }};
+  window.ROAD_BLOGGER_SEARCH_LANGUAGE = '{{ .Page.Language.Lang | default site.Language.Lang }}';
+  window.ROAD_BLOGGER_SEARCH_MESSAGES = {
+    submit: 'Search',
+    loading: 'Searching...',
+    empty: 'No results found.',
+    unavailable: 'Search is not available in this browser.',
+    failed: 'Search failed. Please try again.',
+    resultSingular: '1 result',
+    resultPlural: 'results'
+  };
 </script>
 <script src="/js/search.js" defer></script>

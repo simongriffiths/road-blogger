@@ -354,10 +354,12 @@ create or replace package body site_search_api as
 
   function search_json(
     p_query in varchar2,
-    p_limit in number default 10
+    p_limit in number default 10,
+    p_language in varchar2 default null
   ) return clob is
     l_query varchar2(1000) := clean_varchar(p_query, 1000);
     l_limit pls_integer := safe_limit(p_limit);
+    l_language site_pages.language%type := clean_varchar(p_language, 20);
     l_query_embedding vector;
     l_items json_array_t := json_array_t();
     l_result json_object_t := json_object_t();
@@ -381,6 +383,7 @@ create or replace package body site_search_api as
           join site_pages p
             on p.page_id = c.page_id
          where p.status = 'PUBLISHED'
+           and (l_language is null or p.language = l_language)
            and c.embedding is not null
       ),
       ranked_chunks as (

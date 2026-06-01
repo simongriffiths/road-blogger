@@ -65,7 +65,7 @@ https://<github-user>.github.io
 
 For simple public calls, prefer request shapes that avoid browser preflight where this does not harm clarity or correctness.
 
-Analytics deliberately sends JSON as `text/plain` to avoid preflight. Subscribe may use `application/json`; if so, direct cross-origin deployments must allow preflight for `/subscribe`.
+Analytics and subscribe deliberately send JSON as `text/plain` in browser integrations to avoid preflight in locked-down ORDS environments. The subscribe endpoint also accepts `application/json` for non-browser clients.
 
 ## Cache Rules
 
@@ -117,9 +117,11 @@ Public
 Request headers:
 
 ```text
-Content-Type: application/json
+Content-Type: text/plain
 Origin: <site origin>
 ```
+
+The body is JSON even when the browser sends `Content-Type: text/plain`.
 
 Request body:
 
@@ -321,6 +323,7 @@ Query parameters:
 |---|---:|---:|---|
 | `query` | Yes | | Search query. Do not use `q`; ORDS reserves it for framework query filtering on ADB. |
 | `limit` | No | `10` | Suggested max `20` |
+| `language` | No | | Optional Hugo language code such as `ro` or `en`; when supplied, results are filtered to indexed pages with that language. |
 
 Success response:
 
@@ -354,8 +357,8 @@ Behaviour:
 Static-site usage:
 
 - The Hugo search partial renders the form and result container.
-- `integrations/hugo/static/js/search.js` calls this endpoint with `query` and `limit`.
-- Returned `url` values are site-relative links rendered by the browser.
+- `integrations/hugo/static/js/search.js` calls this endpoint with `query`, `limit`, and the current Hugo language when available.
+- Returned `url` values are site-relative links. Browser snippets must reject unsafe URL schemes and protocol-relative URLs before rendering result links.
 
 ## Newsletter Tracking Endpoints
 
@@ -502,7 +505,6 @@ If a protected ORDS bulk-import endpoint is added later, it must be documented a
 ## Open Decisions
 
 - Whether `GET /search` should return `400` or an empty result for too-short queries.
-- Whether subscribe should use `application/json` plus preflight or `text/plain` JSON to avoid preflight.
 - Final admin authentication model.
 - Whether newsletter tracking endpoints are in the first public release.
 - Exact legacy-to-shallow endpoint migration timing.

@@ -42,11 +42,16 @@ Implemented optional inputs:
 ```text
 --base-url <url>
 --language <code>
+--default-language <code>
+--default-language-in-subdir
 --source-label <label>
 --include-future
 --output-sql <file>
 --dry-run
 ```
+
+For multilingual Hugo sites, set `--default-language` to the site's `defaultContentLanguage`.
+When Hugo uses `defaultContentLanguageInSubdir: false`, the indexer strips that default language folder from generated URL paths so stored search URLs match the published site. Use `--default-language-in-subdir` when the default language is published under its own URL prefix.
 
 ## Supported Front Matter
 

@@ -56,5 +56,15 @@
 
 <script>
   window.ROAD_BLOGGER_SUBSCRIBE_ENDPOINT = '{{ site.Params.roadBlogger.subscribeEndpoint | default "/ords/roadblogdev/subscribe" }}';
+  window.ROAD_BLOGGER_SUBSCRIBE_MESSAGES = {
+    loading: 'Subscribing...',
+    submit: 'Subscribe',
+    missingEmail: 'Please enter your email address.',
+    missingConsent: 'Please confirm you agree to receive emails.',
+    success: 'Check your inbox to confirm your subscription.',
+    invalidEmail: 'Please enter a valid email address.',
+    genericError: 'Something went wrong. Please try again.',
+    connectError: 'Could not connect. Please try again.'
+  };
 </script>
 <script src="/js/subscribe.js"></script>

@@ -222,7 +222,8 @@ begin
     p_import_run_id => l_run_id,
     p_url_path => '/contract-search/query-page/',
     p_title => 'Query Page',
-    p_content_hash => 'query-page'
+    p_content_hash => 'query-page',
+    p_language => 'en'
   );
   l_chunk_id := site_search_api.upsert_chunk(
     p_page_id => l_page_id,
@@ -236,6 +237,9 @@ begin
   assert('search_json returns count', '1', json_value(l_result, '$.count'));
   assert('search_json returns matching title', 'Query Page', json_value(l_result, '$.items[0].title'));
   assert('search_json returns matching URL', '/contract-search/query-page/', json_value(l_result, '$.items[0].url'));
+
+  l_result := site_search_api.search_json('oracle semantic search', 5, 'ro');
+  assert('search_json filters by language', '0', json_value(l_result, '$.count'));
 
   begin
     l_result := site_search_api.search_json('x', 5);

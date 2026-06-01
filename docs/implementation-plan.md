@@ -200,8 +200,8 @@ Gate:
 
 These are tracked in more detail in `docs/open-decisions.md`.
 
-- [ ] Subscribe content type: `application/json` or `text/plain` JSON.
-- [ ] Short search query behaviour: empty result or `400`.
+- [x] Subscribe content type: `text/plain` JSON for browser integrations.
+- [x] Short search query behaviour: `400`.
 - [x] Admin auth model.
 - [x] Embedding provider/model.
 - [x] Vector index type and dimensions.

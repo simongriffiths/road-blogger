@@ -6,15 +6,11 @@ This document tracks unresolved product and architecture decisions.
 
 ### Subscribe Content Type
 
-Decision needed:
+Decision:
 
-- `application/json`, which is clearer but requires CORS preflight in direct cross-origin mode
-- `text/plain` JSON, which avoids preflight but is less conventional
-
-Current leaning:
-
-- keep analytics as `text/plain`
-- use `application/json` for subscribe unless preflight becomes operationally painful
+- browser integrations send JSON as `text/plain`
+- the endpoint still accepts `application/json` for non-browser clients
+- this avoids preflight in locked-down ORDS environments where explicit `OPTIONS` handlers are not available
 
 ### Short Search Queries
 

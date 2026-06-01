@@ -45,7 +45,8 @@ create or replace package site_search_api as
 
   function search_json(
     p_query in varchar2,
-    p_limit in number default 10
+    p_limit in number default 10,
+    p_language in varchar2 default null
   ) return clob;
 end site_search_api;
 /
