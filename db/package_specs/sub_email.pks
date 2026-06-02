@@ -10,22 +10,6 @@
 CREATE OR REPLACE PACKAGE sub_email AS
 
     -- --------------------------------------------------------
-    -- Configuration constants
-    -- Override at install time via package body constants.
-    -- --------------------------------------------------------
-    -- SMTP endpoint for your OCI region (port 587, STARTTLS)
-    -- London:    smtp.email.uk-london-1.oci.oraclecloud.com
-    -- Frankfurt: smtp.email.eu-frankfurt-1.oci.oraclecloud.com
-    SMTP_HOST     CONSTANT VARCHAR2(200) := 'smtp.email.uk-london-1.oci.oraclecloud.com';
-    SMTP_PORT     CONSTANT PLS_INTEGER   := 587;
-    SMTP_USERNAME CONSTANT VARCHAR2(4000) := NULL; -- install-time OCI SMTP username
-    SMTP_PASSWORD CONSTANT VARCHAR2(4000) := NULL; -- install-time OCI SMTP password
-
-    -- Sender identity — must match OCI approved sender
-    FROM_ADDRESS  CONSTANT VARCHAR2(320) := 'newsletter@yourdomain.com';
-    FROM_NAME     CONSTANT VARCHAR2(200) := 'Simon Griffiths';
-
-    -- --------------------------------------------------------
     -- Send confirmation email to a new PENDING subscriber.
     -- Called from sub_api.subscribe after INSERT.
     -- --------------------------------------------------------

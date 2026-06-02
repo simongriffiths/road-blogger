@@ -25,14 +25,32 @@
   if (!form) return;  // Guard — partial may not be on every page
 
   function setStatus(message, type) {
-    // type: 'success' | 'error' | 'loading'
     status.textContent  = message;
-    status.className    = 'sub-status sub-status--' + type;
+    status.className    = type ? 'sub-status sub-status--' + type : 'sub-status';
   }
 
   function setLoading(loading) {
     submit.disabled    = loading;
     submit.textContent = loading ? MESSAGES.loading : MESSAGES.submit;
+  }
+
+  function showSuccess(message) {
+    form.querySelectorAll('.form-field, .form-actions').forEach(function (el) {
+      el.style.display = 'none';
+    });
+    setStatus(message, 'success');
+  }
+
+  async function parseResponse(response) {
+    const text = await response.text();
+    if (!text) return {};
+
+    try {
+      return JSON.parse(text);
+    } catch (err) {
+      console.error('Subscribe response was not JSON:', text);
+      return {};
+    }
   }
 
   form.addEventListener('submit', async function (e) {
@@ -68,12 +86,10 @@
         })
       });
 
-      const data = await response.json();
+      const data = await parseResponse(response);
 
       if (response.ok && data.status === 'ok') {
-        // Hide form, show success message
-        form.style.display = 'none';
-        setStatus(MESSAGES.success, 'success');
+        showSuccess(MESSAGES.success);
       } else if (data.status === 'invalid_email') {
         setStatus(MESSAGES.invalidEmail, 'error');
       } else {

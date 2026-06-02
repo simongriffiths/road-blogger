@@ -9,7 +9,9 @@ declare
   l_sub_id number;
   l_queue_id number;
   l_status email_queue.status%type;
+  l_message email_queue.last_error%type;
   l_attempt_count number;
+  l_smtp_configured boolean := false;
   l_job_exists number := 0;
   l_pass number := 0;
   l_fail number := 0;
@@ -52,6 +54,11 @@ declare
   end restore_job;
 begin
   dbms_output.put_line('-- EMAIL_QUEUE Contract --');
+
+  l_smtp_configured :=
+    app_config_api.get_value('SMTP_HOST') is not null
+    and app_config_api.get_value('SMTP_CREDENTIAL_NAME') is not null
+    and app_config_api.get_value('EMAIL_FROM') is not null;
 
   select count(*)
     into l_job_exists
@@ -116,23 +123,30 @@ begin
 
   sub_email.process_queue(1);
 
-  select status, attempt_count
-    into l_status, l_attempt_count
+  select status, attempt_count, last_error
+    into l_status, l_attempt_count, l_message
     from email_queue
    where email_queue_id = l_queue_id;
 
-  assert('processor records failed send without SMTP config', 'FAILED', l_status);
   assert('processor increments attempt count', '1', to_char(l_attempt_count));
 
-  sub_email.enqueue_confirmation(l_sub_id);
-  commit;
+  if l_smtp_configured then
+    assert('processor sends row when SMTP is configured', 'SENT', l_status);
+    assert('processor clears last error after send', '<<NULL>>', l_message);
+  else
+    assert('processor records failed send without SMTP config', 'FAILED', l_status);
+    assert('processor records missing SMTP config', 'SMTP configuration is incomplete.', l_message);
 
-  select status
-    into l_status
-    from email_queue
-   where email_queue_id = l_queue_id;
+    sub_email.enqueue_confirmation(l_sub_id);
+    commit;
 
-  assert('enqueue resets failed row for retry', 'PENDING', l_status);
+    select status
+      into l_status
+      from email_queue
+     where email_queue_id = l_queue_id;
+
+    assert('enqueue resets failed row for retry', 'PENDING', l_status);
+  end if;
 
   cleanup;
   restore_job;

@@ -2,6 +2,59 @@
 -- Package Body: SUB_EMAIL
 -- ============================================================
 CREATE OR REPLACE PACKAGE BODY sub_email AS
+    FUNCTION optional_config_value (
+        p_key IN VARCHAR2
+    ) RETURN VARCHAR2 IS
+        l_value VARCHAR2(32767);
+    BEGIN
+        l_value := TRIM(app_config_api.get_value(p_key));
+        RETURN NULLIF(l_value, '');
+    END optional_config_value;
+
+    FUNCTION smtp_host RETURN VARCHAR2 IS
+    BEGIN
+        RETURN optional_config_value('SMTP_HOST');
+    END smtp_host;
+
+    FUNCTION smtp_port RETURN PLS_INTEGER IS
+        l_value VARCHAR2(100) := optional_config_value('SMTP_PORT');
+    BEGIN
+        RETURN CASE
+                   WHEN l_value IS NULL THEN 587
+                   ELSE TO_NUMBER(l_value)
+               END;
+    EXCEPTION
+        WHEN VALUE_ERROR THEN
+            RETURN 587;
+    END smtp_port;
+
+    FUNCTION smtp_credential_name RETURN VARCHAR2 IS
+    BEGIN
+        RETURN NVL(optional_config_value('SMTP_CREDENTIAL_NAME'), 'OCI_SMTP');
+    END smtp_credential_name;
+
+    FUNCTION from_address RETURN VARCHAR2 IS
+    BEGIN
+        RETURN optional_config_value('EMAIL_FROM');
+    END from_address;
+
+    FUNCTION from_name RETURN VARCHAR2 IS
+    BEGIN
+        RETURN NVL(optional_config_value('EMAIL_FROM_NAME'), 'ROAD Blogger');
+    END from_name;
+
+    FUNCTION site_name RETURN VARCHAR2 IS
+    BEGIN
+        RETURN NVL(optional_config_value('SITE_NAME'), from_name);
+    END site_name;
+
+    FUNCTION email_transport_ready RETURN BOOLEAN IS
+    BEGIN
+        RETURN smtp_host IS NOT NULL
+           AND from_address IS NOT NULL
+           AND smtp_credential_name IS NOT NULL;
+    END email_transport_ready;
+
     FUNCTION public_base_url RETURN VARCHAR2 IS
     BEGIN
         RETURN RTRIM(app_config_api.get_required_value('PUBLIC_BASE_URL'), '/');
@@ -10,7 +63,8 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
     FUNCTION ords_base_url RETURN VARCHAR2 IS
     BEGIN
         RETURN RTRIM(
-            public_base_url || '/ords/' || app_config_api.get_required_value('ORDS_SITE_ALIAS'),
+            NVL(optional_config_value('ORDS_PUBLIC_BASE_URL'), public_base_url)
+            || '/ords/' || app_config_api.get_required_value('ORDS_SITE_ALIAS'),
             '/'
         );
     END ords_base_url;
@@ -26,13 +80,13 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
     -- RENDER_EMAIL_WRAPPER
     -- Wraps content in the branded email shell.
     -- Single-column, inline styles, no images.
-    -- Palette from simongriffiths.io CSS variables.
     -- --------------------------------------------------------
     FUNCTION render_email_wrapper (
         p_content     IN CLOB,
         p_preheader   IN VARCHAR2 DEFAULT NULL
     ) RETURN CLOB IS
         l_html CLOB;
+        l_site_name VARCHAR2(200) := site_name;
     BEGIN
         l_html :=
 '<!DOCTYPE html>
@@ -41,7 +95,7 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Simon Griffiths</title>
+  <title>' || l_site_name || '</title>
 </head>
 <body style="margin:0;padding:0;background-color:#efe9de;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,''Segoe UI'',sans-serif;">
 
@@ -74,11 +128,11 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
             <td style="background-color:#2a3a33;padding:24px 32px;">
               <p style="margin:0;font-family:ui-serif,Georgia,Cambria,''Times New Roman'',serif;
                         font-size:20px;font-weight:normal;color:#f4f1ea;letter-spacing:0.02em;">
-                Simon Griffiths
+                ' || l_site_name || '
               </p>
               <p style="margin:4px 0 0;font-size:12px;color:#8a847a;letter-spacing:0.05em;
                         text-transform:uppercase;">
-                Notes on technology &amp; practice
+                Newsletter
               </p>
             </td>
           </tr>
@@ -175,6 +229,11 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
         l_date        VARCHAR2(100);
         l_to_header   VARCHAR2(500);
         l_text_body   CLOB;
+        l_smtp_host   VARCHAR2(200);
+        l_smtp_port   PLS_INTEGER;
+        l_credential  VARCHAR2(128);
+        l_from_addr   VARCHAR2(320);
+        l_from_name   VARCHAR2(200);
 
         -- Write CLOB to SMTP connection in chunks
         PROCEDURE write_clob (p_conn IN OUT UTL_SMTP.CONNECTION,
@@ -207,40 +266,41 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
                            ELSE p_to_address
                        END;
 
-        IF SMTP_USERNAME IS NULL OR SMTP_PASSWORD IS NULL THEN
+        IF NOT email_transport_ready THEN
             RETURN FALSE;
         END IF;
 
+        l_smtp_host  := smtp_host;
+        l_smtp_port  := smtp_port;
+        l_credential := smtp_credential_name;
+        l_from_addr  := from_address;
+        l_from_name  := from_name;
+
         -- Open SMTP connection via OCI Email Delivery
         l_conn := UTL_SMTP.OPEN_CONNECTION(
-                      host       => SMTP_HOST,
-                      port       => SMTP_PORT,
+                      host       => l_smtp_host,
+                      port       => l_smtp_port,
                       wallet_path => NULL   -- OCI managed TLS
                   );
 
-        UTL_SMTP.EHLO(l_conn, SMTP_HOST);
+        UTL_SMTP.EHLO(l_conn, l_smtp_host);
 
         -- STARTTLS
         UTL_SMTP.STARTTLS(l_conn);
-        UTL_SMTP.EHLO(l_conn, SMTP_HOST);
+        UTL_SMTP.EHLO(l_conn, l_smtp_host);
 
-        -- Authenticate using install-time OCI SMTP credentials.
-        UTL_SMTP.AUTH(
-            c          => l_conn,
-            username   => SMTP_USERNAME,
-            password   => SMTP_PASSWORD,
-            schemes    => 'LOGIN'
-        );
+        -- Authenticate using the schema credential object, not source-held secrets.
+        UTL_SMTP.SET_CREDENTIAL(l_conn, l_credential, schemes => 'PLAIN');
 
         -- Envelope
-        UTL_SMTP.MAIL(l_conn, FROM_ADDRESS);
+        UTL_SMTP.MAIL(l_conn, l_from_addr);
         UTL_SMTP.RCPT(l_conn, p_to_address);
 
         -- Headers + multipart body
         UTL_SMTP.OPEN_DATA(l_conn);
         UTL_SMTP.WRITE_DATA(l_conn,
             'Date: '    || l_date           || UTL_TCP.CRLF ||
-            'From: "'   || FROM_NAME || '" <' || FROM_ADDRESS || '>' || UTL_TCP.CRLF ||
+            'From: "'   || l_from_name || '" <' || l_from_addr || '>' || UTL_TCP.CRLF ||
             'To: '      || l_to_header      || UTL_TCP.CRLF ||
             'Subject: ' || p_subject        || UTL_TCP.CRLF ||
             'MIME-Version: 1.0'             || UTL_TCP.CRLF ||
@@ -278,9 +338,11 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
 
     EXCEPTION
         WHEN UTL_SMTP.TRANSIENT_ERROR OR UTL_SMTP.PERMANENT_ERROR THEN
+            DBMS_OUTPUT.PUT_LINE('sub_email.send_email SMTP error: ' || SQLERRM);
             BEGIN UTL_SMTP.QUIT(l_conn); EXCEPTION WHEN OTHERS THEN NULL; END;
             RETURN FALSE;
         WHEN OTHERS THEN
+            DBMS_OUTPUT.PUT_LINE('sub_email.send_email error: ' || SQLERRM);
             BEGIN UTL_SMTP.QUIT(l_conn); EXCEPTION WHEN OTHERS THEN NULL; END;
             RETURN FALSE;
     END send_email;
@@ -300,6 +362,7 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
         l_html        CLOB;
         l_ok          BOOLEAN;
         l_greeting    VARCHAR2(200);
+        l_site_name   VARCHAR2(200) := site_name;
     BEGIN
         SELECT email, first_name, confirm_token
         INTO   l_email, l_name, l_token
@@ -320,8 +383,7 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
 || l_greeting || '</p>
 
 <p style="margin:0 0 16px;font-size:16px;line-height:1.7;color:#222222;">
-  Thanks for subscribing to my weekly newsletter — notes on technology,
-  practice, and building things that matter.
+  Thanks for subscribing to ' || l_site_name || '.
 </p>
 
 <p style="margin:0 0 8px;font-size:16px;line-height:1.7;color:#222222;">
@@ -343,7 +405,7 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
 
         l_html := render_email_wrapper(
             p_content   => l_content,
-            p_preheader => 'Please confirm your subscription to Simon Griffiths.'
+            p_preheader => 'Please confirm your subscription to ' || l_site_name || '.'
         );
 
         l_ok := send_email(
@@ -437,7 +499,8 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
     PROCEDURE process_queue (
         p_batch_size IN PLS_INTEGER DEFAULT 25
     ) IS
-        l_ok BOOLEAN;
+        l_ok    BOOLEAN;
+        l_error VARCHAR2(4000);
     BEGIN
         FOR q IN (
             SELECT email_queue_id,
@@ -478,11 +541,17 @@ CREATE OR REPLACE PACKAGE BODY sub_email AS
                        updated_ts = SYSTIMESTAMP
                  WHERE email_queue_id = q.email_queue_id;
             ELSE
+                l_error := CASE
+                               WHEN NOT email_transport_ready
+                               THEN 'SMTP configuration is incomplete.'
+                               ELSE 'Delivery attempt failed.'
+                           END;
+
                 UPDATE email_queue
                    SET status = 'FAILED',
                        attempt_count = q.attempt_count + 1,
                        next_attempt_ts = SYSTIMESTAMP + NUMTODSINTERVAL(POWER(2, LEAST(q.attempt_count, 5)), 'MINUTE'),
-                       last_error = 'Delivery attempt failed.',
+                       last_error = l_error,
                        updated_ts = SYSTIMESTAMP
                  WHERE email_queue_id = q.email_queue_id;
             END IF;

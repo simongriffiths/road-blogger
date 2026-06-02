@@ -1,10 +1,13 @@
 -- ============================================================
--- OCI Email Delivery Pre-requisites
--- Run ONCE as ADMIN user before any email can be sent.
+-- OCI Email Delivery ADMIN Pre-requisites
+-- Run as ADMIN before the application schema can send email.
 --
--- Steps covered:
---   1. Network ACL — allow schema user to connect to OCI SMTP
---   2. Credential object — SMTP username/password from OCI console
+-- This script only grants network access. Run
+-- db/setup/configure_email_delivery.sql as the application schema afterwards
+-- to create the schema-owned SMTP credential and app configuration.
+--
+-- Values are loaded from:
+--   /Users/Simon/config/road_blogger_email_setup.sql
 --
 -- OCI Console pre-requisites (manual, outside this script):
 --   a. OCI Email Delivery service enabled in tenancy home region
@@ -21,47 +24,32 @@
 --      Port: 587 (STARTTLS)
 -- ============================================================
 
--- ============================================================
--- Step 1: Network ACL
--- Grant schema user access to OCI SMTP host on port 587.
--- Replace :schema_user with your ADB schema name.
--- Replace :smtp_host with your region's SMTP endpoint.
--- ============================================================
+set verify off
+set define ^
+
+@/Users/Simon/config/road_blogger_email_setup.sql
+
 BEGIN
     DBMS_NETWORK_ACL_ADMIN.APPEND_HOST_ACE(
-        host       => '&smtp_host',   -- e.g. smtp.email.uk-london-1.oci.oraclecloud.com
-        lower_port => 587,
-        upper_port => 587,
+        host       => q'~^road_blogger_smtp_host~',
+        lower_port => TO_NUMBER(q'~^road_blogger_smtp_port~'),
+        upper_port => TO_NUMBER(q'~^road_blogger_smtp_port~'),
         ace        => xs$ace_type(
-                          privilege_list => xs$name_list('connect', 'resolve'),
-                          principal_name => '&schema_user',
+                          privilege_list => xs$name_list('smtp'),
+                          principal_name => UPPER(q'~^road_blogger_schema_user~'),
                           principal_type => xs_acl.ptype_db
                       )
     );
     COMMIT;
-    DBMS_OUTPUT.PUT_LINE('ACL granted to &schema_user for &smtp_host:587');
+    DBMS_OUTPUT.PUT_LINE('ACL granted to ^road_blogger_schema_user for ^road_blogger_smtp_host:^road_blogger_smtp_port');
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE = -24243 THEN
+            DBMS_OUTPUT.PUT_LINE('ACL already exists for ^road_blogger_schema_user on ^road_blogger_smtp_host:^road_blogger_smtp_port');
+        ELSE
+            RAISE;
+        END IF;
 END;
 /
 
--- ============================================================
--- Step 2: Credential Object
--- Store OCI SMTP credentials securely in the database.
--- Replace values with your actual OCI SMTP credentials.
--- credential_name 'OCI_SMTP' is referenced in sub_email package.
--- ============================================================
-BEGIN
-    DBMS_CREDENTIAL.CREATE_CREDENTIAL(
-        credential_name => 'OCI_SMTP',
-        username        => '&smtp_username',   -- OCI SMTP username (ocid1.user...)
-        password        => '&smtp_password'    -- OCI SMTP password (generated secret)
-    );
-    DBMS_OUTPUT.PUT_LINE('Credential OCI_SMTP created.');
-END;
-/
-
--- ============================================================
--- Verify ACL (run as ADMIN to confirm)
--- ============================================================
-SELECT host, lower_port, upper_port
-FROM   dba_network_acl_privileges
-WHERE  principal = UPPER('&schema_user');
+set define &

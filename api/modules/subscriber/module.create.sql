@@ -88,8 +88,15 @@ BEGIN
     l_email    := l_json.get_string('email');
     l_name     := l_json.get_string('first_name');
     l_honeypot := l_json.get_string('website');   -- honeypot field
-    l_ip       := OWA_UTIL.get_cgi_env('REMOTE_ADDR');
-    l_source   := OWA_UTIL.get_cgi_env('HTTP_REFERER');
+    l_ip       := SUBSTR(COALESCE(
+                    OWA_UTIL.get_cgi_env('HTTP_X_FORWARDED_FOR'),
+                    OWA_UTIL.get_cgi_env('REMOTE_ADDR'),
+                    '0.0.0.0'
+                  ), 1, 45);
+    l_source   := COALESCE(
+                    l_json.get_string('source_url'),
+                    OWA_UTIL.get_cgi_env('HTTP_REFERER')
+                  );
 
     sub_api.subscribe(
         p_email       => l_email,

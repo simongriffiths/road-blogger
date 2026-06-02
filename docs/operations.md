@@ -75,6 +75,42 @@ Recovery:
 - fix configuration
 - reset selected failed rows to `PENDING` if retry is appropriate
 
+## Email Delivery Setup
+
+Email setup has two separate database contexts:
+
+- ADMIN grants the application schema network access to the OCI Email Delivery SMTP host.
+- The application schema owns the `OCI_SMTP` credential and non-secret `APP_CONFIG` values.
+
+Create and edit the local configuration file first:
+
+```bash
+cp config/road_blogger_email_setup.sql /Users/Simon/config/road_blogger_email_setup.sql
+```
+
+Then edit `/Users/Simon/config/road_blogger_email_setup.sql` with the OCI values. Keep this file outside source control.
+The setup scripts use `^` as the SQLcl substitution character, so `&` characters in the SMTP password will not trigger prompts. If a value contains a single quote, write it as two single quotes.
+
+Run the ADMIN step manually from SQLcl:
+
+```bash
+sql -name road_blogger_free_admin @db/setup/oci_email_prereqs.sql
+```
+
+Then run the app-schema step manually from SQLcl as the application schema:
+
+```bash
+sql -name road_blogger_free_dev @db/setup/configure_email_delivery.sql
+```
+
+The SMTP password is stored only in the schema-owned `OCI_SMTP` database credential. It is not stored in `APP_CONFIG` or source files.
+
+After setup, retry failed confirmation emails:
+
+```bash
+sql -name road_blogger_free_dev @db/setup/retry_failed_confirmation_emails.sql
+```
+
 ## Search Index Failures
 
 Symptoms:
