@@ -9,6 +9,7 @@ RESPONSE_FILE="$(mktemp)"
 STATUS="$(curl -s -w "%{http_code}" \
   -H "Content-Type: text/plain" \
   -H "Origin: ${ALLOWED_ORIGIN}" \
+  -H "X-Forwarded-Host: endpoint.example.com" \
   -o "${RESPONSE_FILE}" \
   -d '{"path":"/endpoint-analytics-test","title":"Endpoint Analytics Test","language":"en-GB","screen_width":1280,"screen_height":720,"timezone":"Europe/London","event_ts":"2026-06-01T00:00:00.000Z"}' \
   "${ORDS_ROOT_URL}/analytics/pageview")"

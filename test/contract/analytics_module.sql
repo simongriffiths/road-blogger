@@ -70,22 +70,28 @@ begin
     p_cf_ray           => 'contract-ray',
     p_x_forwarded_for  => '198.51.100.1, 203.0.113.1',
     p_origin           => 'https://example.com',
-    p_accept_language  => 'en-GB,en;q=0.9'
+    p_accept_language  => 'en-GB,en;q=0.9',
+    p_request_host     => 'ords.example.internal',
+    p_x_forwarded_host => 'www.example.com, fallback.example.com'
   );
 
   declare
     l_count number;
     l_ip varchar2(45);
     l_cc varchar2(2);
+    l_request_host varchar2(255);
+    l_forwarded_host varchar2(255);
   begin
-    select count(*), max(request_ip), max(cf_ipcountry)
-      into l_count, l_ip, l_cc
+    select count(*), max(request_ip), max(cf_ipcountry), max(request_host), max(x_forwarded_host)
+      into l_count, l_ip, l_cc, l_request_host, l_forwarded_host
       from analytics_events
      where page_path = '/analytics-test';
 
     assert('Pageview event inserted', '1', to_char(l_count));
     assert('Cloudflare IP preferred', '198.51.100.1', l_ip);
     assert('Country normalized uppercase', 'GB', l_cc);
+    assert('Request host stored', 'ords.example.internal', l_request_host);
+    assert('First forwarded host stored', 'www.example.com', l_forwarded_host);
   end;
 
   declare l_count number; begin
@@ -93,6 +99,14 @@ begin
       from v_analytics_top_pages
      where page_path = '/analytics-test';
     assert('Top pages view includes test page', '1', to_char(l_count));
+  end;
+
+  declare l_count number; begin
+    select view_count into l_count
+      from v_analytics_source_pages
+     where source_context = 'https://example.com'
+       and page_path = '/analytics-test';
+    assert('Source pages view includes test source', '1', to_char(l_count));
   end;
 
   declare l_count number; begin

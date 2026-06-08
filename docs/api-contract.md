@@ -271,6 +271,8 @@ Request headers:
 ```text
 Content-Type: text/plain
 Origin: <site origin>
+Host: <request host>
+X-Forwarded-Host: <public host, when supplied by a front door>
 ```
 
 Request body is JSON text:
@@ -299,7 +301,9 @@ Behaviour:
 - Must never block page rendering.
 - Insert failures may be swallowed.
 - No cookies, browser storage, login identity, or subscriber linkage.
-- Request metadata may capture user agent, request IP, and Cloudflare headers.
+- Request metadata may capture user agent, request IP, origin, host, forwarded host, and Cloudflare headers.
+- The request body must not contain a trusted site or tenant identifier.
+- When several owned domains send pageviews to the same schema, reporting should separate them by captured `Origin`, `Host`, or `X-Forwarded-Host`.
 
 ### GET /search
 
@@ -389,6 +393,7 @@ Initial read-only/reporting endpoints:
 GET /admin/status
 GET /admin/reports/analytics/daily
 GET /admin/reports/analytics/top-pages
+GET /admin/reports/analytics/source-pages
 GET /admin/reports/analytics/referrers
 GET /admin/reports/analytics/countries
 GET /admin/reports/email-queue/summary
@@ -451,6 +456,10 @@ Returns `V_ANALYTICS_DAILY_VIEWS` as an ORDS collection feed.
 ### GET /admin/reports/analytics/top-pages
 
 Returns `V_ANALYTICS_TOP_PAGES` as an ORDS collection feed.
+
+### GET /admin/reports/analytics/source-pages
+
+Returns `V_ANALYTICS_SOURCE_PAGES` as an ORDS collection feed. This is the preferred page rollup when multiple owned domains or test/live hostnames send analytics into one schema.
 
 ### GET /admin/reports/analytics/referrers
 

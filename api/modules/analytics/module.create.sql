@@ -59,7 +59,9 @@ begin
     p_cf_ray           => :cf_ray,
     p_x_forwarded_for  => :x_forwarded_for,
     p_origin           => l_origin,
-    p_accept_language  => :accept_language
+    p_accept_language  => :accept_language,
+    p_request_host     => owa_util.get_cgi_env('HTTP_HOST'),
+    p_x_forwarded_host => owa_util.get_cgi_env('HTTP_X_FORWARDED_HOST')
   );
 
   owa_util.status_line(204, 'No Content', false);

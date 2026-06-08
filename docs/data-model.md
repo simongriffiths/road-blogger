@@ -188,10 +188,12 @@ Append-only public page analytics. Independent of subscribers and newsletter tra
 | timezone | Browser timezone name |
 | user_agent | Request user agent |
 | request_ip | Best available request IP |
+| request_host | HTTP Host header received by ORDS or the front door |
 | cf_connecting_ip | Cloudflare connecting IP when available |
 | cf_ipcountry | Cloudflare country code when available |
 | cf_ray | Cloudflare ray id when available |
 | x_forwarded_for | Forwarded chain when available |
+| x_forwarded_host | Forwarded public host when supplied by a front door |
 | origin | Browser Origin header when supplied |
 
 Key decisions:
@@ -201,6 +203,7 @@ Key decisions:
 - no login dependency
 - no subscriber linkage
 - best-effort inserts
+- source/domain context is captured from request metadata, not from a trusted browser-supplied site identifier
 
 ## Search
 

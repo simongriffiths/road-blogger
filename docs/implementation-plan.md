@@ -196,6 +196,24 @@ Gate:
 
 - [~] MVP is ready for a real static-site integration trial.
 
+## Phase 12: Analytics Multi-Domain Source Context
+
+- [x] Decide not to add browser-supplied `site_code`, `site_env`, or tenant identifiers to pageview payloads.
+- [x] Capture request `Host` and `X-Forwarded-Host` in `ANALYTICS_EVENTS`.
+- [x] Preserve existing `Origin` capture and exact CORS allowlist matching.
+- [x] Add source-aware page rollup view for multi-domain reporting.
+- [x] Add protected reporting endpoint for source-aware page views.
+- [x] Provide an upgrade script for already-built schemas.
+- [x] Run schema upgrade against Free ADB dev.
+- [x] Run analytics SQL contract test against Free ADB dev.
+- [x] Run hosted analytics endpoint test with allowed and disallowed origins.
+- [~] Validate direct ORDS mode from managed public origins.
+- [ ] Validate Cloudflare/front-door routed mode when dynamic path routing is configured.
+
+Gate:
+
+- [~] Pageviews from multiple owned domains can be captured by one schema and separated by source context in reporting.
+
 ## Open Decisions
 
 These are tracked in more detail in `docs/open-decisions.md`.
@@ -210,4 +228,4 @@ These are tracked in more detail in `docs/open-decisions.md`.
 
 ## Current Next Step
 
-Validate front-door cache bypass rules and static-host behaviour with the real hosted site.
+Run `db/setup/upgrade_analytics_host_context.sql` against the deployed dev schema, then validate analytics capture from direct ORDS mode before configuring Cloudflare/front-door routing.

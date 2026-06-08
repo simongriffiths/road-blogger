@@ -60,6 +60,22 @@ Current leaning:
 
 - design to work with front-door routing but keep direct ORDS mode possible
 
+### Analytics Source Context
+
+Decision:
+
+- support multiple owned or managed domains without introducing a multi-tenant product model
+- keep the public analytics payload page-focused; browsers do not send a trusted `site_code`, `site_env`, or tenant identifier
+- resolve source context from request metadata captured by ORDS: `Origin`, `Host`, and `X-Forwarded-Host`
+- keep CORS as an exact allowlist of permitted origins, with multiple managed domains listed explicitly
+- use direct cross-origin ORDS calls as the simple path and same-origin Cloudflare/front-door routing as the clean URL path
+
+Rationale:
+
+- `simongriffiths.io`, `test.simongriffiths.io`, and `elvirasjournal.io` can be separated by captured domain context
+- the analytics procedure does not need to decide whether a site is production, test, or a separate publication
+- the data model remains forward-compatible for owner-level reporting without adding SaaS-style tenant isolation
+
 ### Admin UI Hosting
 
 Decision needed:

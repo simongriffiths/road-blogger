@@ -289,6 +289,31 @@ END;
 BEGIN
     ORDS.DEFINE_TEMPLATE(
         p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/source-pages'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/source-pages',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select source_context,
+                   page_path,
+                   latest_title,
+                   view_count,
+                   to_char(last_view_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as last_view_ts_utc
+              from v_analytics_source_pages
+             order by view_count desc, source_context, page_path
+             fetch first 200 rows only
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
         p_pattern     => 'reports/analytics/referrers'
     );
 

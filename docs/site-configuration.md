@@ -103,9 +103,12 @@ Example:
 ```json
 [
   "https://simongriffiths.io",
-  "https://simongriffiths.github.io"
+  "https://test.simongriffiths.io",
+  "https://elvirasjournal.io"
 ]
 ```
+
+For analytics, multiple owned domains can share the same schema if they are all explicitly allowed. The analytics endpoint records `Origin`, `Host`, and `X-Forwarded-Host` so reports can separate live, test, and other owned domains without a browser-supplied site identifier.
 
 ## Open Questions
 

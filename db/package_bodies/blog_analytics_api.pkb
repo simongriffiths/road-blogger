@@ -68,6 +68,24 @@ create or replace package body blog_analytics_api as
     return clean_varchar(l_value, 45);
   end first_forwarded_ip;
 
+  function first_forwarded_host(
+    p_x_forwarded_host in varchar2
+  ) return varchar2 is
+    l_value varchar2(1000) := clean_varchar(p_x_forwarded_host, 1000);
+    l_comma pls_integer;
+  begin
+    if l_value is null then
+      return null;
+    end if;
+
+    l_comma := instr(l_value, ',');
+    if l_comma > 0 then
+      return clean_varchar(substr(l_value, 1, l_comma - 1), 255);
+    end if;
+
+    return clean_varchar(l_value, 255);
+  end first_forwarded_host;
+
   function request_ip(
     p_remote_addr      in varchar2,
     p_cf_connecting_ip in varchar2,
@@ -90,7 +108,9 @@ create or replace package body blog_analytics_api as
     p_cf_ray           in varchar2,
     p_x_forwarded_for  in varchar2,
     p_origin           in varchar2,
-    p_accept_language  in varchar2
+    p_accept_language  in varchar2,
+    p_request_host     in varchar2,
+    p_x_forwarded_host in varchar2
   ) is
     pragma autonomous_transaction;
     l_json             json_object_t;
@@ -104,10 +124,12 @@ create or replace package body blog_analytics_api as
     l_timezone         varchar2(100);
     l_user_agent       varchar2(1000);
     l_request_ip       varchar2(45);
+    l_request_host     varchar2(255);
     l_cf_connecting_ip varchar2(45);
     l_cf_ipcountry     varchar2(2);
     l_cf_ray           varchar2(100);
     l_x_forwarded_for  varchar2(1000);
+    l_x_forwarded_host varchar2(255);
     l_origin           varchar2(2000);
   begin
     begin
@@ -128,10 +150,12 @@ create or replace package body blog_analytics_api as
     l_timezone         := json_string(l_json, 'timezone', 100);
     l_user_agent       := clean_varchar(p_user_agent, 1000);
     l_request_ip       := request_ip(p_remote_addr, p_cf_connecting_ip, p_x_forwarded_for);
+    l_request_host     := clean_varchar(p_request_host, 255);
     l_cf_connecting_ip := clean_varchar(p_cf_connecting_ip, 45);
     l_cf_ipcountry     := upper(clean_varchar(p_cf_ipcountry, 2));
     l_cf_ray           := clean_varchar(p_cf_ray, 100);
     l_x_forwarded_for  := clean_varchar(p_x_forwarded_for, 1000);
+    l_x_forwarded_host := first_forwarded_host(p_x_forwarded_host);
     l_origin           := clean_varchar(p_origin, 2000);
 
     insert into analytics_events (
@@ -145,10 +169,12 @@ create or replace package body blog_analytics_api as
       timezone,
       user_agent,
       request_ip,
+      request_host,
       cf_connecting_ip,
       cf_ipcountry,
       cf_ray,
       x_forwarded_for,
+      x_forwarded_host,
       origin
     ) values (
       l_client_event_ts,
@@ -161,10 +187,12 @@ create or replace package body blog_analytics_api as
       l_timezone,
       l_user_agent,
       l_request_ip,
+      l_request_host,
       l_cf_connecting_ip,
       l_cf_ipcountry,
       l_cf_ray,
       l_x_forwarded_for,
+      l_x_forwarded_host,
       l_origin
     );
 

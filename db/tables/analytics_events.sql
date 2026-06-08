@@ -11,10 +11,12 @@ create table analytics_events (
   timezone              varchar2(100 char),
   user_agent            varchar2(1000 char),
   request_ip            varchar2(45 char),
+  request_host          varchar2(255 char),
   cf_connecting_ip      varchar2(45 char),
   cf_ipcountry          varchar2(2 char),
   cf_ray                varchar2(100 char),
   x_forwarded_for       varchar2(1000 char),
+  x_forwarded_host      varchar2(255 char),
   origin                varchar2(2000 char)
 );
 
@@ -22,4 +24,6 @@ comment on table analytics_events is 'Append-only privacy-conscious public page 
 comment on column analytics_events.event_ts is 'Server-side receipt timestamp.';
 comment on column analytics_events.client_event_ts is 'Client-generated ISO timestamp, stored as supplied.';
 comment on column analytics_events.request_ip is 'Best-effort request IP, preferring Cloudflare connecting IP when available.';
+comment on column analytics_events.request_host is 'HTTP Host header received by ORDS or the front door.';
 comment on column analytics_events.cf_ipcountry is 'Cloudflare country code when available.';
+comment on column analytics_events.x_forwarded_host is 'Forwarded public host when supplied by a front door such as Cloudflare.';
