@@ -179,6 +179,9 @@ Append-only public page analytics. Independent of subscribers and newsletter tra
 | event_id | Primary key |
 | event_ts | Server receipt timestamp |
 | client_event_ts | Client timestamp as supplied |
+| session_id | Anonymous browser session identifier from `sessionStorage` |
+| session_started_at | Client-generated session start timestamp |
+| session_page_seq | Client-generated pageview sequence within the session |
 | page_path | Path and query string |
 | page_title | Browser document title |
 | referrer | Browser referrer |
@@ -199,7 +202,8 @@ Append-only public page analytics. Independent of subscribers and newsletter tra
 Key decisions:
 
 - no cookies
-- no browser storage
+- no `localStorage`
+- `sessionStorage` is used only for anonymous session-level page counts
 - no login dependency
 - no subscriber linkage
 - best-effort inserts

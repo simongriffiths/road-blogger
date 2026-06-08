@@ -214,6 +214,24 @@ Gate:
 
 - [~] Pageviews from multiple owned domains can be captured by one schema and separated by source context in reporting.
 
+## Phase 13: Analytics Session Page Counts
+
+- [x] Decide to use `sessionStorage`, not cookies or `localStorage`.
+- [x] Generate anonymous browser session IDs client-side.
+- [x] Capture session start timestamp and page sequence in the pageview payload.
+- [x] Store session fields in `ANALYTICS_EVENTS`.
+- [x] Add session index and session rollup view.
+- [x] Add protected reporting endpoint for session rollups.
+- [x] Provide an upgrade script for already-built schemas.
+- [x] Run schema upgrade against Free ADB dev.
+- [x] Run analytics SQL contract test against Free ADB dev.
+- [x] Copy updated analytics snippet into the live Hugo site.
+- [ ] Validate pages-per-session capture from `elvirasjournal.io`.
+
+Gate:
+
+- [ ] Multiple pageviews in one browser session can be counted without cookies or long-term visitor tracking.
+
 ## Open Decisions
 
 These are tracked in more detail in `docs/open-decisions.md`.
@@ -228,4 +246,4 @@ These are tracked in more detail in `docs/open-decisions.md`.
 
 ## Current Next Step
 
-Run `db/setup/upgrade_analytics_host_context.sql` against the deployed dev schema, then validate analytics capture from direct ORDS mode before configuring Cloudflare/front-door routing.
+Run `db/setup/upgrade_analytics_session_context.sql` against the deployed dev schema, then validate session page counts from a live static site.

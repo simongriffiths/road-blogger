@@ -39,6 +39,9 @@ Typical fields:
 - screen width and height
 - timezone
 - client event timestamp
+- anonymous session ID
+- session start timestamp
+- page sequence within the session
 
 Request metadata is captured server-side where available:
 
@@ -52,6 +55,12 @@ Request metadata is captured server-side where available:
 - origin
 
 The browser payload does not carry a trusted site identifier. Multiple owned domains are separated by server-captured request context: `Origin`, `Host`, and `X-Forwarded-Host`.
+
+## Sessions
+
+The analytics snippet uses `sessionStorage` to keep one anonymous session ID across normal static page loads on the same origin. It also stores a client-side session start timestamp and increments a page sequence counter for each pageview.
+
+This supports reports such as pages per session without cookies or long-term visitor tracking. The session identifier is random, anonymous, and scoped to the browser session for the current origin.
 
 ## CORS
 
@@ -86,7 +95,8 @@ The endpoint echoes only the matched origin. Wildcards are not used for producti
 ## Privacy
 
 - No cookies.
-- No browser storage.
+- No `localStorage`.
+- `sessionStorage` is used only for an anonymous session ID, session start timestamp, and page sequence.
 - No login dependency.
 - No subscriber or admin identity linkage.
 - IP and Cloudflare request headers are stored only as request metadata for coarse operational analytics.
@@ -115,11 +125,12 @@ These views are available for SQL Developer, SQLcl, Excel, MCP, or a future UI:
 select * from v_analytics_daily_views order by view_date_utc desc;
 select * from v_analytics_top_pages order by view_count desc fetch first 20 rows only;
 select * from v_analytics_source_pages order by view_count desc fetch first 20 rows only;
+select * from v_analytics_sessions order by last_event_ts desc fetch first 20 rows only;
 select * from v_analytics_referrers order by view_count desc fetch first 20 rows only;
 select * from v_analytics_countries order by view_count desc;
 ```
 
-`V_ANALYTICS_TOP_PAGES` is the global page rollup. `V_ANALYTICS_SOURCE_PAGES` groups page views by captured source context first, which is the preferred view when a schema receives events from several owned domains.
+`V_ANALYTICS_TOP_PAGES` is the global page rollup. `V_ANALYTICS_SOURCE_PAGES` groups page views by captured source context first, which is the preferred view when a schema receives events from several owned domains. `V_ANALYTICS_SESSIONS` groups pageviews by anonymous browser session and exposes pages-per-session metrics.
 
 ## Reporting Endpoints
 
@@ -129,6 +140,7 @@ No analytics UI is part of the MVP. Protected ORDS collection endpoints expose t
 GET /ords/<site-alias>/admin/reports/analytics/daily
 GET /ords/<site-alias>/admin/reports/analytics/top-pages
 GET /ords/<site-alias>/admin/reports/analytics/source-pages
+GET /ords/<site-alias>/admin/reports/analytics/sessions
 GET /ords/<site-alias>/admin/reports/analytics/referrers
 GET /ords/<site-alias>/admin/reports/analytics/countries
 ```

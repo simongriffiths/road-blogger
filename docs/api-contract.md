@@ -286,7 +286,10 @@ Request body is JSON text:
   "screen_width": 1440,
   "screen_height": 900,
   "timezone": "Europe/London",
-  "event_ts": "2026-06-01T09:00:00.000Z"
+  "event_ts": "2026-06-01T09:00:00.000Z",
+  "session_id": "anonymous-random-session-id",
+  "session_started_at": "2026-06-01T09:00:00.000Z",
+  "session_page_seq": 1
 }
 ```
 
@@ -300,7 +303,8 @@ Behaviour:
 
 - Must never block page rendering.
 - Insert failures may be swallowed.
-- No cookies, browser storage, login identity, or subscriber linkage.
+- No cookies, `localStorage`, login identity, or subscriber linkage.
+- `sessionStorage` may be used for an anonymous session ID, session start timestamp, and page sequence.
 - Request metadata may capture user agent, request IP, origin, host, forwarded host, and Cloudflare headers.
 - The request body must not contain a trusted site or tenant identifier.
 - When several owned domains send pageviews to the same schema, reporting should separate them by captured `Origin`, `Host`, or `X-Forwarded-Host`.
@@ -394,6 +398,7 @@ GET /admin/status
 GET /admin/reports/analytics/daily
 GET /admin/reports/analytics/top-pages
 GET /admin/reports/analytics/source-pages
+GET /admin/reports/analytics/sessions
 GET /admin/reports/analytics/referrers
 GET /admin/reports/analytics/countries
 GET /admin/reports/email-queue/summary
@@ -460,6 +465,10 @@ Returns `V_ANALYTICS_TOP_PAGES` as an ORDS collection feed.
 ### GET /admin/reports/analytics/source-pages
 
 Returns `V_ANALYTICS_SOURCE_PAGES` as an ORDS collection feed. This is the preferred page rollup when multiple owned domains or test/live hostnames send analytics into one schema.
+
+### GET /admin/reports/analytics/sessions
+
+Returns `V_ANALYTICS_SESSIONS` as an ORDS collection feed. It reports anonymous browser sessions with pageview counts, distinct page counts, max page sequence, and first/last event timestamps.
 
 ### GET /admin/reports/analytics/referrers
 

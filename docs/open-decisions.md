@@ -76,6 +76,20 @@ Rationale:
 - the analytics procedure does not need to decide whether a site is production, test, or a separate publication
 - the data model remains forward-compatible for owner-level reporting without adding SaaS-style tenant isolation
 
+### Analytics Session Tracking
+
+Decision:
+
+- use `sessionStorage` to create and reuse one anonymous session ID across static page loads on the same origin
+- store a client-generated session start timestamp and page sequence counter alongside each pageview
+- do not use cookies, `localStorage`, subscriber identity, or a long-term visitor identifier
+
+Rationale:
+
+- static GitHub-hosted pages need browser-side state to avoid creating a new session for every page load
+- `sessionStorage` is scoped to the current origin and browser session, which is enough for pages-per-session reporting
+- this keeps ROAD Blogger analytics session-level rather than visitor-level
+
 ### Admin UI Hosting
 
 Decision needed:

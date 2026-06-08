@@ -314,6 +314,34 @@ END;
 BEGIN
     ORDS.DEFINE_TEMPLATE(
         p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/sessions'
+    );
+
+    ORDS.DEFINE_HANDLER(
+        p_module_name => 'admin',
+        p_pattern     => 'reports/analytics/sessions',
+        p_method      => 'GET',
+        p_source_type => ORDS.SOURCE_TYPE_COLLECTION_FEED,
+        p_source      => q'[
+            select source_context,
+                   session_id,
+                   session_started_at,
+                   pageview_count,
+                   distinct_page_count,
+                   max_session_page_seq,
+                   to_char(first_event_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as first_event_ts_utc,
+                   to_char(last_event_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as last_event_ts_utc
+              from v_analytics_sessions
+             order by last_event_ts desc
+             fetch first 200 rows only
+        ]'
+    );
+END;
+/
+
+BEGIN
+    ORDS.DEFINE_TEMPLATE(
+        p_module_name => 'admin',
         p_pattern     => 'reports/analytics/referrers'
     );
 

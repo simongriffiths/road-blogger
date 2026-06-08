@@ -62,7 +62,7 @@ begin
   );
 
   blog_analytics_api.record_pageview(
-    p_body             => '{"path":"/analytics-test","title":"Analytics Test","referrer":"https://referrer.example/","language":"en-GB","screen_width":1280,"screen_height":720,"timezone":"Europe/London","event_ts":"2026-01-01T00:00:00.000Z"}',
+    p_body             => '{"path":"/analytics-test","title":"Analytics Test","referrer":"https://referrer.example/","language":"en-GB","screen_width":1280,"screen_height":720,"timezone":"Europe/London","event_ts":"2026-01-01T00:00:00.000Z","session_id":"contract-session-1","session_started_at":"2026-01-01T00:00:00.000Z","session_page_seq":1}',
     p_user_agent       => 'analytics-contract-test',
     p_remote_addr      => '192.0.2.1',
     p_cf_connecting_ip => '198.51.100.1',
@@ -75,15 +75,31 @@ begin
     p_x_forwarded_host => 'www.example.com, fallback.example.com'
   );
 
+  blog_analytics_api.record_pageview(
+    p_body             => '{"path":"/analytics-test-2","title":"Analytics Test 2","referrer":"https://referrer.example/","language":"en-GB","screen_width":1280,"screen_height":720,"timezone":"Europe/London","event_ts":"2026-01-01T00:00:01.000Z","session_id":"contract-session-1","session_started_at":"2026-01-01T00:00:00.000Z","session_page_seq":2}',
+    p_user_agent       => 'analytics-contract-test',
+    p_remote_addr      => '192.0.2.1',
+    p_cf_connecting_ip => '198.51.100.1',
+    p_cf_ipcountry     => 'gb',
+    p_cf_ray           => 'contract-ray-2',
+    p_x_forwarded_for  => '198.51.100.1, 203.0.113.1',
+    p_origin           => 'https://example.com',
+    p_accept_language  => 'en-GB,en;q=0.9',
+    p_request_host     => 'ords.example.internal',
+    p_x_forwarded_host => 'www.example.com'
+  );
+
   declare
     l_count number;
     l_ip varchar2(45);
     l_cc varchar2(2);
     l_request_host varchar2(255);
     l_forwarded_host varchar2(255);
+    l_session_id varchar2(64);
+    l_session_page_seq number;
   begin
-    select count(*), max(request_ip), max(cf_ipcountry), max(request_host), max(x_forwarded_host)
-      into l_count, l_ip, l_cc, l_request_host, l_forwarded_host
+    select count(*), max(request_ip), max(cf_ipcountry), max(request_host), max(x_forwarded_host), max(session_id), max(session_page_seq)
+      into l_count, l_ip, l_cc, l_request_host, l_forwarded_host, l_session_id, l_session_page_seq
       from analytics_events
      where page_path = '/analytics-test';
 
@@ -92,6 +108,8 @@ begin
     assert('Country normalized uppercase', 'GB', l_cc);
     assert('Request host stored', 'ords.example.internal', l_request_host);
     assert('First forwarded host stored', 'www.example.com', l_forwarded_host);
+    assert('Session id stored', 'contract-session-1', l_session_id);
+    assert('Session page sequence stored', '1', to_char(l_session_page_seq));
   end;
 
   declare l_count number; begin
@@ -110,17 +128,33 @@ begin
   end;
 
   declare l_count number; begin
+    select pageview_count into l_count
+      from v_analytics_sessions
+     where source_context = 'https://example.com'
+       and session_id = 'contract-session-1';
+    assert('Sessions view counts pageviews in session', '2', to_char(l_count));
+  end;
+
+  declare l_count number; begin
+    select max_session_page_seq into l_count
+      from v_analytics_sessions
+     where source_context = 'https://example.com'
+       and session_id = 'contract-session-1';
+    assert('Sessions view tracks max page sequence', '2', to_char(l_count));
+  end;
+
+  declare l_count number; begin
     select view_count into l_count
       from v_analytics_referrers
      where referrer = 'https://referrer.example/';
-    assert('Referrers view includes test referrer', '1', to_char(l_count));
+    assert('Referrers view includes test referrer', '2', to_char(l_count));
   end;
 
   declare l_count number; begin
     select view_count into l_count
       from v_analytics_countries
      where country_code = 'GB';
-    assert('Countries view includes test country', '1', to_char(l_count));
+    assert('Countries view includes test country', '2', to_char(l_count));
   end;
 
   delete from analytics_events where page_path like '/analytics-test%';

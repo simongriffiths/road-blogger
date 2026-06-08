@@ -71,7 +71,8 @@ Use this before a real public deployment.
 - [x] Disallowed origin is rejected.
 - [x] Missing/failed analytics endpoint does not affect page load.
 - [x] Analytics event row captures expected metadata.
-- [x] No cookies or browser storage are used.
+- [x] No cookies or `localStorage` are used.
+- [x] `sessionStorage` use is limited to anonymous session-level page counts.
 
 ## Search
 

@@ -115,6 +115,9 @@ create or replace package body blog_analytics_api as
     pragma autonomous_transaction;
     l_json             json_object_t;
     l_client_event_ts  varchar2(64);
+    l_session_id       varchar2(64);
+    l_session_started  varchar2(64);
+    l_session_page_seq number;
     l_page_path        varchar2(2000);
     l_page_title       varchar2(500);
     l_referrer         varchar2(2000);
@@ -141,6 +144,9 @@ create or replace package body blog_analytics_api as
     end;
 
     l_client_event_ts  := json_string(l_json, 'event_ts', 64);
+    l_session_id       := json_string(l_json, 'session_id', 64);
+    l_session_started  := json_string(l_json, 'session_started_at', 64);
+    l_session_page_seq := json_number(l_json, 'session_page_seq');
     l_page_path        := json_string(l_json, 'path', 2000);
     l_page_title       := json_string(l_json, 'title', 500);
     l_referrer         := json_string(l_json, 'referrer', 2000);
@@ -160,6 +166,9 @@ create or replace package body blog_analytics_api as
 
     insert into analytics_events (
       client_event_ts,
+      session_id,
+      session_started_at,
+      session_page_seq,
       page_path,
       page_title,
       referrer,
@@ -178,6 +187,9 @@ create or replace package body blog_analytics_api as
       origin
     ) values (
       l_client_event_ts,
+      l_session_id,
+      l_session_started,
+      l_session_page_seq,
       l_page_path,
       l_page_title,
       l_referrer,

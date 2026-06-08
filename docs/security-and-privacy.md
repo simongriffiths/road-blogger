@@ -90,7 +90,8 @@ Requirements:
 Analytics must remain privacy-conscious:
 
 - no cookies
-- no browser storage
+- no cookies or `localStorage`
+- `sessionStorage` is used only for anonymous session-level page counts
 - no login dependency
 - no subscriber linkage
 - no cross-site identity

@@ -170,7 +170,8 @@ The internal paths should stay shallow by using short ORDS module base paths and
 ## Privacy Requirements
 
 - No analytics cookies.
-- No analytics browser storage.
+- No analytics cookies or `localStorage`.
+- Anonymous `sessionStorage` may be used for session-level page counts.
 - No analytics login dependency.
 - No analytics subscriber identity linkage.
 - Store only request metadata needed for operational analytics.
