@@ -105,6 +105,7 @@ Start with:
 - [API Contract](docs/api-contract.md)
 - [Architecture](docs/architecture.md)
 - [Site Configuration](docs/site-configuration.md)
+- [Email Delivery Setup](docs/email-delivery-setup.md)
 - [Deployment](docs/deployment.md)
 - [Implementation Plan](docs/implementation-plan.md)
 - [Data Model](docs/data-model.md)

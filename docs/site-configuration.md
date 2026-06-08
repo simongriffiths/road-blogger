@@ -31,6 +31,7 @@ Values are strings unless documented otherwise. JSON values can be stored where 
 | `SITE_CODE` | `simon` | Stable short identifier |
 | `SITE_NAME` | `Simon Griffiths` | Display/admin name |
 | `PUBLIC_BASE_URL` | `https://simongriffiths.io` | Canonical public site |
+| `ORDS_PUBLIC_BASE_URL` | `https://...oraclecloudapps.com` | Public ORDS host when it differs from the static site |
 | `ORDS_SITE_ALIAS` | `simon` | Internal ORDS alias/base path |
 | `ALLOWED_ORIGINS` | `["https://simongriffiths.io"]` | CORS allowlist |
 | `SUBSCRIBE_ENDPOINT` | `/subscribe` | Public endpoint used by snippets |

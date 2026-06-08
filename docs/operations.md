@@ -77,6 +77,8 @@ Recovery:
 
 ## Email Delivery Setup
 
+For the full setup guide, including where to find the right OCI Console values and how to avoid SMTP/API endpoint confusion, see [Email Delivery Setup](email-delivery-setup.md).
+
 Email setup has two separate database contexts:
 
 - ADMIN grants the application schema network access to the OCI Email Delivery SMTP host.
