@@ -4,7 +4,7 @@ begin
   app_config_api.set_value('PUBLIC_BASE_URL', 'https://elvirasjournal.io');
   app_config_api.set_value('ORDS_PUBLIC_BASE_URL', 'https://GEB0D0F36A9A4B0-QUORATEDB.adb.uk-cardiff-1.oraclecloudapps.com');
   app_config_api.set_value('ORDS_SITE_ALIAS', 'roadblogdev');
-  app_config_api.set_value('ALLOWED_ORIGINS', '["https://GEB0D0F36A9A4B0-QUORATEDB.adb.uk-cardiff-1.oraclecloudapps.com","https://elvirasjournal.io"]');
+  app_config_api.set_value('ALLOWED_ORIGINS', '["https://GEB0D0F36A9A4B0-QUORATEDB.adb.uk-cardiff-1.oraclecloudapps.com","https://elvirasjournal.io","https://simongriffiths.io","https://test.simongriffiths.io"]');
   app_config_api.set_value('SUBSCRIBE_ENDPOINT', '/subscribe');
   app_config_api.set_value('CONFIRM_ENDPOINT', '/confirm');
   app_config_api.set_value('UNSUBSCRIBE_ENDPOINT', '/unsubscribe');
