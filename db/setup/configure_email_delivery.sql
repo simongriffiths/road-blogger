@@ -12,6 +12,17 @@
 -- Keep that file outside source control.
 -- ============================================================
 
+-- INTENT:
+-- Purpose: Configure schema-owned OCI Email Delivery settings for ROAD Blogger.
+-- Approach: Source local SQLcl definitions, recreate the SMTP credential, and persist non-secret email config.
+-- Reason: Transactional confirmation email needs a schema-local credential and APP_CONFIG values.
+-- Expected objects:
+--   OCI_SMTP credential
+--   APP_CONFIG email delivery rows
+-- Risk: High
+-- Prior history checked: Email queue and SUB_EMAIL runs in db-history show this area has needed follow-up diagnostics.
+-- END INTENT
+
 set verify off
 set define ^
 

@@ -5,6 +5,8 @@ dist/
 *.tsbuildinfo
 .env
 .env.local
+.codex/db-history.sqlite
+.codex/db-history.sqlite-*
 .npm-cache/
 .playwright-browsers/
 test-results/

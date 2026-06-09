@@ -1,6 +1,18 @@
 whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
+-- INTENT:
+-- Purpose: Add host-context columns and indexes to analytics events.
+-- Approach: Apply guarded DDL for request host and forwarded host metadata.
+-- Reason: Analytics needs to distinguish traffic by public host when multiple front doors feed the same ORDS schema.
+-- Expected objects:
+--   ANALYTICS_EVENTS.REQUEST_HOST
+--   ANALYTICS_EVENTS.X_FORWARDED_HOST
+--   IDX_ANALYTICS_EVENTS_HOST_TS
+-- Risk: Medium
+-- Prior history checked: Previous host-context upgrade runs were successful or non-failing in db-history.
+-- END INTENT
+
 prompt === upgrade analytics host context ===
 
 declare

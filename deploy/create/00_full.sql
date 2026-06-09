@@ -1,6 +1,16 @@
 whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
+-- INTENT:
+-- Purpose: Run the full ROAD Blogger schema, API, seed data, and verification deployment.
+-- Approach: Execute the ordered create-stage scripts rather than relying on dependency inference.
+-- Reason: Keep full environment rebuilds deterministic and auditable through one runner entry point.
+-- Expected objects:
+--   ROAD Blogger tables, indexes, views, packages, ORDS modules, seed config
+-- Risk: Medium
+-- Prior history checked: This script has multiple previous failed and successful runs in db-history.
+-- END INTENT
+
 prompt === ROAD Blogger full deploy ===
 @deploy/create/05_types.sql
 @deploy/create/08_sequences.sql

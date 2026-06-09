@@ -1,3 +1,13 @@
+-- INTENT:
+-- Purpose: Validate the admin status JSON contract.
+-- Approach: Execute package-level checks for JSON shape and expected summary fields.
+-- Reason: Protect the admin UI/status endpoint from schema and package regressions.
+-- Expected objects:
+--   ADMIN_STATUS_API
+-- Risk: Low
+-- Prior history checked: This contract has previous failures and later successful runs in db-history.
+-- END INTENT
+
 set serveroutput on size unlimited
 set feedback off
 

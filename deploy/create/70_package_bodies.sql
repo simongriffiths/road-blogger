@@ -1,6 +1,16 @@
 whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
+-- INTENT:
+-- Purpose: Compile ROAD Blogger package bodies.
+-- Approach: Execute package bodies in explicit dependency order after package specifications.
+-- Reason: Materialise application behaviour for config, analytics, search, subscribers, email, and admin status.
+-- Expected objects:
+--   APP_CONFIG, ADMIN_STATUS_API, UI_ASSETS_API, BLOG_ANALYTICS_API, SITE_SEARCH_API, SUB_EMAIL, SUB_API, SUB_NEWSLETTER, SUB_GDPR
+-- Risk: Medium
+-- Prior history checked: Previous package-body stage runs were successful in db-history.
+-- END INTENT
+
 prompt === deploy package bodies ===
 @db/package_bodies/app_config.pkb
 @db/package_bodies/admin_status_api.pkb

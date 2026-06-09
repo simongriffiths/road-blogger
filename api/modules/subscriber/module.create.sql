@@ -10,6 +10,17 @@
 -- Schema ORDS enablement and URL mapping are handled by admin/bootstrap scripts.
 -- ============================================================
 
+-- INTENT:
+-- Purpose: Recreate subscriber and tracker ORDS modules.
+-- Approach: Delete existing public modules and define subscription lifecycle plus analytics tracker endpoints.
+-- Reason: Keep public HTTP routes aligned with SUB_API and BLOG_ANALYTICS_API package contracts.
+-- Expected objects:
+--   subscriber ORDS module
+--   tracker ORDS module
+-- Risk: Medium
+-- Prior history checked: This module create script has previous successful direct runs in db-history.
+-- END INTENT
+
 BEGIN
     ORDS.DELETE_MODULE(p_module_name => 'subscriber');
 EXCEPTION

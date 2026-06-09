@@ -1,6 +1,17 @@
 whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
+-- INTENT:
+-- Purpose: Create the ROAD Blogger Free ADB development schema and ORDS URL mapping.
+-- Approach: Run from the admin connection, refuse existing schema/alias conflicts, then create user grants and ORDS enablement.
+-- Reason: Bootstrap a clean application schema for normal run-sql.sh deployments through road_blogger_free_dev.
+-- Expected objects:
+--   ROAD_BLOGGER_FREE_DEV user
+--   roadblogdev ORDS alias
+-- Risk: High
+-- Prior history checked: Admin bootstrap is outside normal run-sql.sh history; related deployment history was reviewed in db-history.
+-- END INTENT
+
 set define on
 set verify on
 set serveroutput on size unlimited

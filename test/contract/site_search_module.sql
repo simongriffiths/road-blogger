@@ -1,3 +1,16 @@
+-- INTENT:
+-- Purpose: Validate site search import and query behaviour.
+-- Approach: Exercise import runs, page/chunk upserts, stale content handling, and search API responses.
+-- Reason: Protect Hugo indexing and search endpoint behaviour from schema and package regressions.
+-- Expected objects:
+--   SITE_SEARCH_API
+--   SITE_SEARCH_IMPORT_RUNS
+--   SITE_PAGES
+--   SITE_PAGE_CHUNKS
+-- Risk: Medium
+-- Prior history checked: This contract has previous failures and later successful runs in db-history.
+-- END INTENT
+
 set serveroutput on size unlimited
 set feedback off
 

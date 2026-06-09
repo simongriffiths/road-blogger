@@ -8,6 +8,16 @@
 -- contain normal password characters such as & without causing prompts.
 -- If a value contains a single quote, write it as two single quotes.
 
+-- INTENT:
+-- Purpose: Provide a non-secret template for local ROAD Blogger email delivery settings.
+-- Approach: Define SQLcl substitution variables that are copied outside source control before real use.
+-- Reason: Email setup scripts need consistent variable names without committing SMTP credentials.
+-- Expected objects:
+--   SQLcl substitution variables only
+-- Risk: Low
+-- Prior history checked: Email delivery setup history was reviewed in db-history.
+-- END INTENT
+
 define road_blogger_schema_user = "ROAD_BLOGGER_FREE_DEV"
 
 define road_blogger_smtp_host = "smtp.email.<region>.oci.oraclecloud.com"

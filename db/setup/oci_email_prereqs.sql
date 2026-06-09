@@ -24,6 +24,16 @@
 --      Port: 587 (STARTTLS)
 -- ============================================================
 
+-- INTENT:
+-- Purpose: Grant OCI Email Delivery network access for the ROAD Blogger application schema.
+-- Approach: Source local SQLcl definitions and append a DBMS_NETWORK_ACL_ADMIN host ACE as ADMIN.
+-- Reason: UTL_SMTP cannot reach OCI SMTP until the application schema has host/port ACL privileges.
+-- Expected objects:
+--   Network ACL host ACE for configured SMTP host and schema user
+-- Risk: High
+-- Prior history checked: Email delivery setup and email queue runs were reviewed in db-history.
+-- END INTENT
+
 set verify off
 set define ^
 

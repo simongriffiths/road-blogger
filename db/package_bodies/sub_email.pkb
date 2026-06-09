@@ -1,6 +1,18 @@
 -- ============================================================
 -- Package Body: SUB_EMAIL
 -- ============================================================
+
+-- INTENT:
+-- Purpose: Implement transactional email delivery and queue processing.
+-- Approach: Resolve email configuration from APP_CONFIG, render subscriber lifecycle emails, and send through OCI Email Delivery/UTL_SMTP.
+-- Reason: Confirmation and unsubscribe flows need reliable asynchronous delivery with retryable queue state.
+-- Expected objects:
+--   SUB_EMAIL package body
+--   EMAIL_QUEUE interactions
+-- Risk: Medium
+-- Prior history checked: SUB_EMAIL body and email queue contract runs were reviewed in db-history.
+-- END INTENT
+
 CREATE OR REPLACE PACKAGE BODY sub_email AS
     FUNCTION optional_config_value (
         p_key IN VARCHAR2

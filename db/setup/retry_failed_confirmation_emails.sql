@@ -3,6 +3,18 @@
 -- Run as the ROAD Blogger application schema.
 -- ============================================================
 
+-- INTENT:
+-- Purpose: Retry failed confirmation emails after email delivery configuration changes.
+-- Approach: Reset failed confirmation queue rows to PENDING, process a small batch, and report recent queue status.
+-- Reason: Recover subscriber confirmation delivery after SMTP credential or configuration fixes.
+-- Expected objects:
+--   EMAIL_QUEUE rows
+--   SUB_EMAIL
+--   SUBSCRIBERS
+-- Risk: Medium
+-- Prior history checked: Email queue failure history was reviewed in db-history before this backfill.
+-- END INTENT
+
 set pagesize 100
 set linesize 220
 column email format a44

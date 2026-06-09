@@ -1,3 +1,15 @@
+-- INTENT:
+-- Purpose: Validate analytics package behaviour and allowed-origin handling.
+-- Approach: Exercise analytics contract assertions while preserving and restoring app configuration.
+-- Reason: Prevent regressions in pageview tracking, host/session context, and analytics API responses.
+-- Expected objects:
+--   BLOG_ANALYTICS_API
+--   ANALYTICS_EVENTS
+--   APP_CONFIG
+-- Risk: Medium
+-- Prior history checked: Previous analytics contract runs were successful in db-history.
+-- END INTENT
+
 set serveroutput on size unlimited
 set feedback off
 

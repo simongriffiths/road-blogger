@@ -1,3 +1,14 @@
+-- INTENT:
+-- Purpose: Validate application configuration package behaviour.
+-- Approach: Exercise APP_CONFIG_API read/write, normalisation, and required-value assertions.
+-- Reason: Configuration is shared by public APIs, admin status, search, analytics, and email delivery.
+-- Expected objects:
+--   APP_CONFIG_API
+--   APP_CONFIG
+-- Risk: Low
+-- Prior history checked: This contract has previous failures and later successful runs in db-history.
+-- END INTENT
+
 set serveroutput on size unlimited
 set feedback off
 

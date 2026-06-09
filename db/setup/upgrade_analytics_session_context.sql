@@ -1,6 +1,19 @@
 whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
+-- INTENT:
+-- Purpose: Add browser session context to analytics events.
+-- Approach: Apply guarded DDL for session identifier, session start, and page sequence metadata.
+-- Reason: Analytics needs anonymous session grouping and within-session page ordering.
+-- Expected objects:
+--   ANALYTICS_EVENTS.SESSION_ID
+--   ANALYTICS_EVENTS.SESSION_STARTED_AT
+--   ANALYTICS_EVENTS.SESSION_PAGE_SEQ
+--   IDX_ANALYTICS_EVENTS_SESSION_TS
+-- Risk: Medium
+-- Prior history checked: Previous session-context upgrade run was successful in db-history.
+-- END INTENT
+
 prompt === upgrade analytics session context ===
 
 declare

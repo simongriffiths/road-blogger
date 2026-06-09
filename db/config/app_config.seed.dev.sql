@@ -1,3 +1,13 @@
+-- INTENT:
+-- Purpose: Seed ROAD Blogger development application configuration.
+-- Approach: Set required APP_CONFIG values for site identity, ORDS endpoints, analytics, search, and email defaults.
+-- Reason: Local/dev deployments need deterministic configuration after schema rebuilds.
+-- Expected objects:
+--   APP_CONFIG rows
+-- Risk: Medium
+-- Prior history checked: Data-stage deployment history was reviewed in db-history.
+-- END INTENT
+
 begin
   app_config_api.set_value('SITE_CODE', 'roadblogdev');
   app_config_api.set_value('SITE_NAME', 'Blogul Elvirei');

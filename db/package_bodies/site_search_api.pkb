@@ -1,3 +1,16 @@
+-- INTENT:
+-- Purpose: Implement site search import and query APIs.
+-- Approach: Manage import runs, page/chunk upserts, stale content cleanup, embeddings metadata, and search responses.
+-- Reason: Hugo indexing and public search depend on consistent database-side ingestion and retrieval behaviour.
+-- Expected objects:
+--   SITE_SEARCH_API package body
+--   SITE_SEARCH_IMPORT_RUNS interactions
+--   SITE_PAGES interactions
+--   SITE_PAGE_CHUNKS interactions
+-- Risk: Medium
+-- Prior history checked: SITE_SEARCH_API and site search contract runs were reviewed in db-history.
+-- END INTENT
+
 create or replace package body site_search_api as
   function clean_varchar(
     p_value in varchar2,

@@ -9,6 +9,19 @@
 -- Set l_test_email to an address you control for live testing.
 -- ============================================================
 
+-- INTENT:
+-- Purpose: Validate subscriber lifecycle behaviour end to end.
+-- Approach: Exercise subscribe, confirmation, unsubscribe, consent, and related email queue paths using isolated test data.
+-- Reason: Prevent regressions in the public subscriber API and double opt-in flow.
+-- Expected objects:
+--   SUB_API
+--   SUB_EMAIL
+--   SUBSCRIBERS
+--   EMAIL_QUEUE
+-- Risk: Medium
+-- Prior history checked: This contract has multiple previous failures and later successful runs in db-history.
+-- END INTENT
+
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET FEEDBACK OFF
 

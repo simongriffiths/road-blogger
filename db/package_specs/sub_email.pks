@@ -7,6 +7,17 @@
 -- Bulk newsletter dispatch is in SUB_NEWSLETTER.
 -- All email sent via OCI Email Delivery / UTL_SMTP.
 -- ============================================================
+
+-- INTENT:
+-- Purpose: Define the transactional email package contract.
+-- Approach: Expose confirmation, queue processing, retry, and unsubscribe acknowledgement procedures separately from newsletter dispatch.
+-- Reason: Subscriber lifecycle email must be testable and schedulable without coupling to bulk newsletter features.
+-- Expected objects:
+--   SUB_EMAIL package specification
+-- Risk: Medium
+-- Prior history checked: SUB_EMAIL spec/body and email queue runs were reviewed in db-history.
+-- END INTENT
+
 CREATE OR REPLACE PACKAGE sub_email AS
 
     -- --------------------------------------------------------

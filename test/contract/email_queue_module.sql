@@ -1,3 +1,16 @@
+-- INTENT:
+-- Purpose: Validate transactional email queue behaviour.
+-- Approach: Create an isolated subscriber, enqueue confirmation email, process queue paths, and clean up test data.
+-- Reason: Prevent regressions in async confirmation delivery and retry/error handling.
+-- Expected objects:
+--   SUB_EMAIL
+--   EMAIL_QUEUE
+--   SUBSCRIBERS
+--   JOB_PROCESS_EMAIL_QUEUE
+-- Risk: Medium
+-- Prior history checked: This contract has previous failures and later successful runs in db-history.
+-- END INTENT
+
 set serveroutput on size unlimited
 set feedback off
 

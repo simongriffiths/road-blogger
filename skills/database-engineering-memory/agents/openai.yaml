@@ -1,0 +1,4 @@
+interface:
+  display_name: "Database Engineering Memory"
+  short_description: "Search Oracle SQL execution history"
+  default_prompt: "Use $database-engineering-memory to check previous Oracle database runs before making this change."

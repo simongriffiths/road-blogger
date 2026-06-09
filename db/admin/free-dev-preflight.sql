@@ -1,6 +1,16 @@
 whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
+-- INTENT:
+-- Purpose: Inspect Free ADB readiness before creating the ROAD Blogger development schema.
+-- Approach: Query connected user, database identity, existing users, ORDS mappings, and related privileges without making changes.
+-- Reason: Avoid overwriting an existing schema or colliding with an ORDS alias during bootstrap.
+-- Expected objects:
+--   Read-only diagnostic output
+-- Risk: Low
+-- Prior history checked: Admin bootstrap is outside normal run-sql.sh history; related deployment history was reviewed in db-history.
+-- END INTENT
+
 set define off
 set serveroutput on size unlimited
 set linesize 200
