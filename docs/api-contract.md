@@ -456,27 +456,74 @@ Returns subscriber counts grouped by subscriber status. The endpoint does not re
 
 ### GET /admin/reports/analytics/daily
 
-Returns `V_ANALYTICS_DAILY_VIEWS` as an ORDS collection feed.
+Returns daily analytics rows as an ORDS collection feed.
+
+Optional query parameters:
+
+| Parameter | Notes |
+|---|---|
+| `days` | Positive integer day count. |
+| `source_context` | Filters to one captured source context. |
 
 ### GET /admin/reports/analytics/top-pages
 
-Returns `V_ANALYTICS_TOP_PAGES` as an ORDS collection feed.
+Returns top page analytics as an ORDS collection feed.
+
+Optional query parameters:
+
+| Parameter | Notes |
+|---|---|
+| `days` | Positive integer day count. |
+| `source_context` | Filters to one captured source context. |
+| `limit` | Positive integer row limit. |
 
 ### GET /admin/reports/analytics/source-pages
 
-Returns `V_ANALYTICS_SOURCE_PAGES` as an ORDS collection feed. This is the preferred page rollup when multiple owned domains or test/live hostnames send analytics into one schema.
+Returns source-aware top page analytics as an ORDS collection feed. This is the preferred page rollup when multiple owned domains or test/live hostnames send analytics into one schema.
+
+Optional query parameters:
+
+| Parameter | Notes |
+|---|---|
+| `days` | Positive integer day count. |
+| `source_context` | Filters to one captured source context. |
+| `limit` | Positive integer row limit. |
 
 ### GET /admin/reports/analytics/sessions
 
 Returns `V_ANALYTICS_SESSIONS` as an ORDS collection feed. It reports anonymous browser sessions with pageview counts, distinct page counts, max page sequence, and first/last event timestamps.
 
+Optional query parameters:
+
+| Parameter | Notes |
+|---|---|
+| `days` | Positive integer day count. |
+| `source_context` | Filters to one captured source context. |
+| `limit` | Positive integer row limit. |
+
 ### GET /admin/reports/analytics/referrers
 
-Returns `V_ANALYTICS_REFERRERS` as an ORDS collection feed.
+Returns referrer analytics as an ORDS collection feed.
+
+Optional query parameters:
+
+| Parameter | Notes |
+|---|---|
+| `days` | Positive integer day count. |
+| `source_context` | Filters to one captured source context. |
+| `limit` | Positive integer row limit. |
 
 ### GET /admin/reports/analytics/countries
 
-Returns `V_ANALYTICS_COUNTRIES` as an ORDS collection feed.
+Returns country analytics as an ORDS collection feed.
+
+Optional query parameters:
+
+| Parameter | Notes |
+|---|---|
+| `days` | Positive integer day count. |
+| `source_context` | Filters to one captured source context. |
+| `limit` | Positive integer row limit. |
 
 ### GET /admin/reports/subscribers/growth
 

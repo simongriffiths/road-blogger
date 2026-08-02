@@ -144,3 +144,5 @@ GET /ords/<site-alias>/admin/reports/analytics/sessions
 GET /ords/<site-alias>/admin/reports/analytics/referrers
 GET /ords/<site-alias>/admin/reports/analytics/countries
 ```
+
+The planned owner-facing viewing surface is defined in [Site Statistics Viewer](site-statistics.md).

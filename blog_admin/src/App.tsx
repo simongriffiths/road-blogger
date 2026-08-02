@@ -1,9 +1,4 @@
-const sections = [
-  'Dashboard',
-  'Subscribers',
-  'Newsletter Composer',
-  'Send History'
-];
+import { StatsPage } from './pages/StatsPage';
 
 export function App() {
   return (
@@ -13,25 +8,16 @@ export function App() {
           <p className="eyebrow">ROAD Blogger</p>
           <h1>Admin Workspace</h1>
         </div>
-        <span className="status-pill">M5 scaffold</span>
+        <span className="status-pill">Live reports</span>
       </header>
 
       <nav className="tabs" aria-label="Admin sections">
-        {sections.map((section) => (
-          <button key={section} className="tab" type="button">
-            {section}
-          </button>
-        ))}
+        <button className="tab tab--active" type="button" aria-current="page">
+          Stats
+        </button>
       </nav>
 
-      <section className="workspace">
-        <h2>Build Surface</h2>
-        <p>
-          This placeholder marks the React admin application that will be served from ORDS through the
-          ROAD UI asset pipeline. The backing admin endpoints should be designed before this surface is
-          connected to live data.
-        </p>
-      </section>
+      <StatsPage />
     </main>
   );
 }
