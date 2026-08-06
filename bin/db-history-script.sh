@@ -7,15 +7,17 @@ source "${PROJECT_ROOT}/bin/db-history-common.sh"
 
 usage() {
   cat >&2 <<'EOF'
-Usage: bin/db-history-script.sh <script-or-object-term>
+Usage: bin/db-history-script.sh <term> [limit]
 EOF
 }
 
-[[ $# -eq 1 ]] || { usage; exit 2; }
+[[ $# -ge 1 && $# -le 2 ]] || { usage; exit 2; }
 
 db_history_require_db
 
-TERM_SQL="$(db_history_like "$1")"
+TERM="$1"
+LIMIT="$(db_history_limit "${2:-20}")"
+TERM_SQL="$(db_history_like "${TERM}")"
 
 sqlite3 -header -column "${DB_HISTORY_FILE}" <<SQL
 select
@@ -31,5 +33,5 @@ where script like ${TERM_SQL}
    or intent like ${TERM_SQL}
    or summary like ${TERM_SQL}
 order by run_ts desc
-limit 50;
+limit ${LIMIT};
 SQL

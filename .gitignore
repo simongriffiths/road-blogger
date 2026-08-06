@@ -7,6 +7,7 @@ dist/
 .env.local
 .codex/db-history.sqlite
 .codex/db-history.sqlite-*
+config/connections.conf
 .npm-cache/
 .playwright-browsers/
 test-results/

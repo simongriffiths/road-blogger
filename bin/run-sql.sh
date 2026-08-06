@@ -5,6 +5,7 @@ set -euo pipefail
 SQLCL_BIN="${SQLCL_BIN:-sql}"
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DB_HISTORY_COMMON="${PROJECT_ROOT}/bin/db-history-common.sh"
+SQL_RUNNER_CONFIG="${SQL_RUNNER_CONFIG:-${PROJECT_ROOT}/config/connections.conf}"
 
 if [[ -f "${DB_HISTORY_COMMON}" ]]; then
   # shellcheck source=bin/db-history-common.sh
@@ -14,7 +15,10 @@ fi
 # Print the accepted command-line contract.
 usage() {
   cat >&2 <<'EOF'
-Usage: bin/run-sql.sh --env <dev|test|prod> --script <file.sql> [--log-level normal|debug]
+Usage: bin/run-sql.sh --env <name> --script <file.sql> [--log-level normal|debug]
+
+Connection names are loaded from config/connections.conf by default.
+Override with SQL_RUNNER_CONFIG=/path/to/connections.conf.
 EOF
 }
 
@@ -59,23 +63,58 @@ if [[ "${LOG_LEVEL}" != "normal" && "${LOG_LEVEL}" != "debug" ]]; then
   exit 2
 fi
 
-# Map the logical environment to its saved SQLcl connection.
-case "${ENV_NAME}" in
-  dev)
-    CONNECTION="road_blogger_free_dev"
-    ;;
-  test)
-    CONNECTION="app_test"
-    ;;
-  prod)
-    CONNECTION="app_prod"
-    ;;
-  *)
+load_connection() {
+  local env_name="$1"
+  local config_file="$2"
+
+  if [[ ! -f "${config_file}" ]]; then
+    return 3
+  fi
+
+  awk -F= -v env_name="${env_name}" '
+    /^[[:space:]]*($|#)/ {
+      next
+    }
+    {
+      key = $1
+      value = substr($0, index($0, "=") + 1)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      if (key == env_name) {
+        print value
+        found = 1
+        exit
+      }
+    }
+    END {
+      if (!found) {
+        exit 1
+      }
+    }
+  ' "${config_file}"
+}
+
+set +e
+CONNECTION="$(load_connection "${ENV_NAME}" "${SQL_RUNNER_CONFIG}")"
+LOAD_CONNECTION_EXIT=$?
+set -e
+
+if [[ "${LOAD_CONNECTION_EXIT}" -ne 0 ]]; then
+  if [[ "${LOAD_CONNECTION_EXIT}" -eq 3 ]]; then
+    echo "[ERROR] SQL runner config not found: ${SQL_RUNNER_CONFIG}" >&2
+    echo "[ERROR] Copy config/connections.conf.example to config/connections.conf and edit it" >&2
+  else
     echo "[ERROR] Unknown environment: ${ENV_NAME}" >&2
-    usage
-    exit 2
-    ;;
-esac
+    echo "[ERROR] Add '${ENV_NAME}=<sqlcl-saved-connection>' to ${SQL_RUNNER_CONFIG}" >&2
+  fi
+  usage
+  exit 2
+fi
+
+if [[ -z "${CONNECTION}" ]]; then
+  echo "[ERROR] Empty SQLcl connection for environment: ${ENV_NAME}" >&2
+  exit 2
+fi
 
 if [[ "${ENV_NAME}" = "prod" && "${ALLOW_PROD_SQL:-}" != "yes" ]]; then
   echo "[ERROR] Production SQL execution requires ALLOW_PROD_SQL=yes" >&2
@@ -87,6 +126,30 @@ if [[ "${SCRIPT_ARG}" = /* ]]; then
   SCRIPT_PATH="${SCRIPT_ARG}"
 else
   SCRIPT_PATH="${PROJECT_ROOT}/${SCRIPT_ARG}"
+fi
+
+is_sql_runner_source_repo() {
+  [[ -f "${PROJECT_ROOT}/skills/sql-runner/SKILL.md" ]] || return 1
+  git -C "${PROJECT_ROOT}" remote get-url origin 2>/dev/null |
+    grep -Eq '(^|[:/])simongriffiths/sql-runner(\.git)?$'
+}
+
+is_source_repo_example_script() {
+  case "${SCRIPT_PATH}" in
+    "${PROJECT_ROOT}/examples/"*)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+if is_sql_runner_source_repo && ! is_source_repo_example_script && [[ "${SQL_RUNNER_ALLOW_SOURCE_REPO_RUN:-}" != "yes" ]]; then
+  echo "[ERROR] Refusing to run project SQL from the sql-runner source repository" >&2
+  echo "[ERROR] Install sql-runner into the target project and run that project's bin/run-sql.sh" >&2
+  echo "[ERROR] Override only for intentional source-repo maintenance with SQL_RUNNER_ALLOW_SOURCE_REPO_RUN=yes" >&2
+  exit 2
 fi
 
 # Fail before execution if the target script or SQLcl binary is missing.
@@ -171,10 +234,10 @@ fi
 # In debug mode mirror SQLcl output to the console; otherwise log only.
 if [[ "${LOG_LEVEL}" = "debug" ]]; then
   ECHO_SETTING="set echo on"
-  TEE_STDOUT="/dev/fd/1"
+  TEE_ARGS=("-a" "${LOG_FILE}")
 else
   ECHO_SETTING="set echo off"
-  TEE_STDOUT="/dev/null"
+  TEE_ARGS=("-a" "${LOG_FILE}")
 fi
 
 # Write a stable log header before invoking SQLcl.
@@ -210,7 +273,8 @@ echo "[INFO] LOG_LEVEL=${LOG_LEVEL}"
 
 # Run the target script inside a controlled SQLcl session and capture all output.
 set +e
-"${SQLCL_BIN}" -name "${CONNECTION}" 2>&1 <<EOF | tee -a "${LOG_FILE}" >"${TEE_STDOUT}"
+if [[ "${LOG_LEVEL}" = "debug" ]]; then
+  "${SQLCL_BIN}" -name "${CONNECTION}" 2>&1 <<EOF | tee "${TEE_ARGS[@]}"
 whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 set feedback on
@@ -234,7 +298,34 @@ order by
     sequence;
 exit success
 EOF
-SQLCL_EXIT=$?
+  SQLCL_EXIT=$?
+else
+  "${SQLCL_BIN}" -name "${CONNECTION}" 2>&1 <<EOF | tee "${TEE_ARGS[@]}" >/dev/null
+whenever oserror exit failure rollback
+whenever sqlerror exit sql.sqlcode rollback
+set feedback on
+set timing on
+set serveroutput on size unlimited
+set define off
+set sqlblanklines on
+${ECHO_SETTING}
+@${SCRIPT_PATH}
+prompt [INFO] USER_ERRORS_CHECK
+select
+    name,
+    type,
+    line,
+    position,
+    text
+from user_errors
+order by
+    name,
+    type,
+    sequence;
+exit success
+EOF
+  SQLCL_EXIT=$?
+fi
 set -e
 
 # Treat known SQLcl connection failures as hard failures even if SQLcl returns zero.
