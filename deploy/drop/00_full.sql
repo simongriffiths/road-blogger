@@ -2,6 +2,21 @@ whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
 -- INTENT:
+-- Purpose: Tear down the entire ROAD Blogger schema.
+-- Approach: Run the drop/ chain in reverse dependency order.
+-- Reason: Clean-slate rebuild during development.
+-- Expected objects: ALL application objects REMOVED, including every table and all data.
+-- Risk: HIGH - DESTRUCTIVE AND IRREVERSIBLE. This permanently deletes SUBSCRIBER EMAIL
+--   ADDRESSES AND CONSENT STATE, the suppression list (people who asked never to be
+--   contacted again), queued and sent email history, and all analytics. Losing the
+--   suppression list is not merely data loss - it risks re-contacting people who
+--   unsubscribed. There is no backup step in this script. Dev only, and only when the
+--   contents are genuinely disposable. Never test or prod.
+-- Prior history checked: Confirm the target environment in db-history AND confirm the
+--   connection is the one you think it is before running.
+-- END INTENT
+
+-- INTENT:
 -- Purpose: Tear down ROAD Blogger database objects in reverse dependency order.
 -- Approach: Execute ordered drop-stage scripts manually maintained by precedence class.
 -- Reason: Provide a deterministic reset path for development rebuilds and recovery.

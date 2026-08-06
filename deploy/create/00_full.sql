@@ -2,6 +2,20 @@ whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
 -- INTENT:
+-- Purpose: Deploy the full ROAD Blogger schema (subscribers, email queue, analytics,
+--   semantic site search, UI delivery, admin status).
+-- Approach: Run the ordered create/ chain then verify.
+-- Reason: Single entry point for a complete schema build.
+-- Expected objects:
+--   Tables: SUBSCRIBERS, SUPPRESSION_LIST, EMAIL_QUEUE, ANALYTICS_EVENTS, SITE_PAGES,
+--     SITE_PAGE_CHUNKS, SITE_SEARCH_IMPORT_RUNS, APP_CONFIG, UI_ASSETS (and others)
+--   Sequences, indexes, views, packages, ORDS modules, seed config
+-- Risk: Low on an empty schema; Medium on a populated one. Object creates do not drop,
+--   so a partial rerun against an existing schema fails rather than silently replacing.
+-- Prior history checked: Search db-history for prior 00_full runs in this environment.
+-- END INTENT
+
+-- INTENT:
 -- Purpose: Run the full ROAD Blogger schema, API, seed data, and verification deployment.
 -- Approach: Execute the ordered create-stage scripts rather than relying on dependency inference.
 -- Reason: Keep full environment rebuilds deterministic and auditable through one runner entry point.

@@ -2,6 +2,16 @@ whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 
 -- INTENT:
+-- Purpose: Confirm a completed deployment is healthy.
+-- Approach: Read-only probes across the deployed objects.
+-- Reason: A deploy that compiled cleanly can still be misconfigured; this surfaces that
+--   in the run log.
+-- Expected objects: None created. Read-only.
+-- Risk: None. No DML, no DDL.
+-- Prior history checked: Not applicable - read-only verification.
+-- END INTENT
+
+-- INTENT:
 -- Purpose: Verify that a ROAD Blogger deployment produced expected core objects.
 -- Approach: Query subscriber count and key package object statuses after deploy stages complete.
 -- Reason: Provide a low-cost SQL verification point before contract and endpoint tests.
