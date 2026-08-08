@@ -1,0 +1,65 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=api/modules/subscriber/module.create.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_175527
+
+SQLcl: Release 26.1 Production on Mon Jun 01 17:55:28 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.337
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.049
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.046
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.042
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.040
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.043
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.041
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.043
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.041
+
+Commit complete.
+
+Elapsed: 00:00:00.040
+Subscriber ORDS modules published.
+Elapsed: 00:00:00.076
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

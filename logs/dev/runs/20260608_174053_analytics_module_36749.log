@@ -1,0 +1,40 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=test/contract/analytics_module.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260608_174053
+
+SQLcl: Release 26.1 Production on Mon Jun 08 17:40:54 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+Elapsed: 00:00:00.039
+Elapsed: 00:00:00.035
+-- ANALYTICS Contract --
+  PASS: Configured origin is allowed
+  PASS: Unexpected origin is not allowed
+  PASS: Pageview event inserted
+  PASS: Cloudflare IP preferred
+  PASS: Country normalized uppercase
+  PASS: Request host stored
+  PASS: First forwarded host stored
+  PASS: Top pages view includes test page
+  PASS: Source pages view includes test source
+  PASS: Referrers view includes test referrer
+  PASS: Countries view includes test country
+
+ANALYTICS contract complete.
+Passed: 11
+Failed: 0
+
+Elapsed: 00:00:00.124
+Elapsed: 00:00:00.142
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

@@ -1,0 +1,12 @@
+[INFO] Starting endpoint tests
+[TEST] POST /subscriber/subscribe rejects invalid email
+[PASS] HTTP 400
+[TEST] Invalid email response is classified
+[PASS] Body contains expected fragment
+[TEST] GET /tracker/pixel without token returns 200
+[PASS] HTTP 200
+[TEST] GET admin UI root returns 200
+[PASS] HTTP 200
+[TEST] Admin UI root returns shell
+[PASS] Body contains expected fragment
+[INFO] Endpoint tests complete

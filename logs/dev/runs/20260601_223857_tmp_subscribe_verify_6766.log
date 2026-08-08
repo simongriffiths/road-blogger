@@ -1,0 +1,28 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=tmp_subscribe_verify.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_223857
+
+SQLcl: Release 26.1 Production on Mon Jun 01 22:38:58 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+
+   [1mSUBSCRIBER_ID[m [1mEMAIL[m                             [1mSTATUS[m     [1mSIGNUP_IP[m        [1mSIGNUP_SOURCE_URL[m                       [1mQUEUE_STATUS[m    [1mLAST_ERROR[m    
+________________ _________________________________ __________ ________________ _______________________________________ _______________ _____________ 
+               9 codex-after-deploy@example.com    PENDING    146.90.155.20    https://elvirasjournal.io/subscribe/    PENDING                       
+
+1 row selected. 
+
+Elapsed: 00:00:00.369
+Elapsed: 00:00:00.388
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

@@ -1,0 +1,403 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=app_dev
+[INFO] SCRIPT=deploy/create/00_full.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260528_125839
+
+SQLcl: Release 26.1 Production on Thu May 28 12:58:40 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+=== ROAD Blogger full deploy ===
+=== deploy types ===
+Elapsed: 00:00:00.608
+=== deploy sequences ===
+
+Sequence SEQ_SUBSCRIBERS created.
+
+Elapsed: 00:00:00.346
+Elapsed: 00:00:00.494
+
+Sequence SEQ_NEWSLETTER_SENDS created.
+
+Elapsed: 00:00:00.301
+Elapsed: 00:00:00.451
+
+Sequence SEQ_SEND_RECIPIENTS created.
+
+Elapsed: 00:00:00.295
+Elapsed: 00:00:00.442
+
+Sequence SEQ_LINK_REGISTRY created.
+
+Elapsed: 00:00:00.300
+Elapsed: 00:00:00.446
+
+Sequence SEQ_OPEN_EVENTS created.
+
+Elapsed: 00:00:00.294
+Elapsed: 00:00:00.438
+
+Sequence SEQ_CLICK_EVENTS created.
+
+Elapsed: 00:00:00.296
+Elapsed: 00:00:00.444
+
+Sequence SEQ_RATE_LIMIT_LOG created.
+
+Elapsed: 00:00:00.296
+Elapsed: 00:00:00.442
+Elapsed: 00:00:00.591
+=== deploy tables ===
+
+Table UI_ASSETS created.
+
+Elapsed: 00:00:00.471
+Elapsed: 00:00:00.619
+
+Table SUBSCRIBERS created.
+
+Elapsed: 00:00:00.338
+
+Comment created.
+
+Elapsed: 00:00:00.309
+
+Comment created.
+
+Elapsed: 00:00:00.300
+
+Comment created.
+
+Elapsed: 00:00:00.300
+
+Comment created.
+
+Elapsed: 00:00:00.301
+
+Comment created.
+
+Elapsed: 00:00:00.300
+
+Comment created.
+
+Elapsed: 00:00:00.307
+
+Comment created.
+
+Elapsed: 00:00:00.301
+
+Comment created.
+
+Elapsed: 00:00:00.303
+
+Comment created.
+
+Elapsed: 00:00:00.301
+Elapsed: 00:00:00.449
+
+Table SUPPRESSION_LIST created.
+
+Elapsed: 00:00:00.337
+
+Comment created.
+
+Elapsed: 00:00:00.300
+
+Comment created.
+
+Elapsed: 00:00:00.301
+
+Comment created.
+
+Elapsed: 00:00:00.299
+Elapsed: 00:00:00.447
+
+Table RATE_LIMIT_LOG created.
+
+Elapsed: 00:00:00.310
+
+Comment created.
+
+Elapsed: 00:00:00.301
+Elapsed: 00:00:00.450
+
+Table NEWSLETTER_SENDS created.
+
+Elapsed: 00:00:00.325
+
+Comment created.
+
+Elapsed: 00:00:00.298
+
+Comment created.
+
+Elapsed: 00:00:00.302
+
+Comment created.
+
+Elapsed: 00:00:00.300
+
+Comment created.
+
+Elapsed: 00:00:00.302
+Elapsed: 00:00:00.449
+
+Table SEND_RECIPIENTS created.
+
+Elapsed: 00:00:00.338
+
+Comment created.
+
+Elapsed: 00:00:00.293
+
+Comment created.
+
+Elapsed: 00:00:00.295
+
+Comment created.
+
+Elapsed: 00:00:00.299
+
+Comment created.
+
+Elapsed: 00:00:00.302
+Elapsed: 00:00:00.449
+
+Table LINK_REGISTRY created.
+
+Elapsed: 00:00:00.328
+
+Comment created.
+
+Elapsed: 00:00:00.299
+
+Comment created.
+
+Elapsed: 00:00:00.298
+
+Comment created.
+
+Elapsed: 00:00:00.299
+Elapsed: 00:00:00.447
+
+Table OPEN_EVENTS created.
+
+Elapsed: 00:00:00.343
+
+Comment created.
+
+Elapsed: 00:00:00.300
+Elapsed: 00:00:00.447
+
+Table CLICK_EVENTS created.
+
+Elapsed: 00:00:00.324
+
+Comment created.
+
+Elapsed: 00:00:00.300
+Elapsed: 00:00:00.447
+Elapsed: 00:00:00.596
+=== deploy indexes ===
+
+Index UQ_SUBSCRIBERS_EMAIL created.
+
+Elapsed: 00:00:00.315
+Elapsed: 00:00:00.462
+
+Index UQ_SUPPRESSION_EMAIL created.
+
+Elapsed: 00:00:00.306
+Elapsed: 00:00:00.453
+
+Index IDX_SUBSCRIBERS_STATUS created.
+
+Elapsed: 00:00:00.303
+Elapsed: 00:00:00.451
+
+Index IDX_SUBSCRIBERS_CONFIRM_TOKEN created.
+
+Elapsed: 00:00:00.300
+Elapsed: 00:00:00.446
+
+Index IDX_SUBSCRIBERS_UNSUB_TOKEN created.
+
+Elapsed: 00:00:00.302
+Elapsed: 00:00:00.447
+
+Index IDX_SUBSCRIBERS_PENDING_TS created.
+
+Elapsed: 00:00:00.301
+Elapsed: 00:00:00.449
+
+Index IDX_RATE_LIMIT_IP_TS created.
+
+Elapsed: 00:00:00.303
+Elapsed: 00:00:00.449
+
+Index IDX_SR_SEND_STATUS created.
+
+Elapsed: 00:00:00.302
+Elapsed: 00:00:00.466
+
+Index IDX_SR_OPEN_TOKEN created.
+
+Elapsed: 00:00:00.302
+Elapsed: 00:00:00.450
+
+Index IDX_SR_UNSUB_TOKEN created.
+
+Elapsed: 00:00:00.301
+Elapsed: 00:00:00.450
+
+Index IDX_LR_TOKEN created.
+
+Elapsed: 00:00:00.309
+Elapsed: 00:00:00.455
+
+Index IDX_OE_SEND_ID created.
+
+Elapsed: 00:00:00.303
+Elapsed: 00:00:00.451
+
+Index IDX_OE_SUBSCRIBER_ID created.
+
+Elapsed: 00:00:00.301
+Elapsed: 00:00:00.449
+
+Index IDX_CE_SEND_ID created.
+
+Elapsed: 00:00:00.303
+Elapsed: 00:00:00.450
+
+Index IDX_CE_SUBSCRIBER_ID created.
+
+Elapsed: 00:00:00.304
+Elapsed: 00:00:00.451
+
+Index IDX_CE_LINK_ID created.
+
+Elapsed: 00:00:00.301
+Elapsed: 00:00:00.450
+Elapsed: 00:00:00.600
+=== deploy synonyms ===
+Elapsed: 00:00:00.606
+=== deploy views ===
+
+View V_ACTIVE_SUBSCRIBERS created.
+
+Elapsed: 00:00:00.330
+Elapsed: 00:00:00.479
+
+View V_SEND_SUMMARY created.
+
+Elapsed: 00:00:00.314
+Elapsed: 00:00:00.461
+
+View V_SUBSCRIBER_GROWTH created.
+
+Elapsed: 00:00:00.307
+Elapsed: 00:00:00.454
+Elapsed: 00:00:00.603
+=== deploy package specs ===
+
+Package UI_ASSETS_API compiled
+
+Elapsed: 00:00:00.730
+Elapsed: 00:00:00.877
+
+Package SUB_API compiled
+
+Elapsed: 00:00:00.613
+Elapsed: 00:00:00.760
+
+Package SUB_EMAIL compiled
+
+Elapsed: 00:00:00.600
+Elapsed: 00:00:00.748
+
+Package SUB_NEWSLETTER compiled
+
+Elapsed: 00:00:00.603
+Elapsed: 00:00:00.751
+
+Package SUB_GDPR compiled
+
+Elapsed: 00:00:00.607
+Elapsed: 00:00:00.905
+Elapsed: 00:00:01.052
+=== deploy package bodies ===
+
+Package Body UI_ASSETS_API compiled
+
+Elapsed: 00:00:00.641
+Elapsed: 00:00:00.787
+
+Package Body SUB_EMAIL compiled
+
+
+Errors for PACKAGE BODY SUB_EMAIL:
+
+LINE/COL ERROR
+-------- -----------------------------------------------------------------
+202/9    PL/SQL: Statement ignored
+204/43   PLS-00302: component 'GET_USERNAME' must be declared
+Elapsed: 00:00:01.372
+Elapsed: 00:00:01.516
+
+Package Body SUB_API compiled
+
+
+Errors for PACKAGE BODY SUB_API:
+
+LINE/COL ERROR
+-------- --------------------------------------------------------------
+256/9    PL/SQL: SQL Statement ignored
+261/13   PL/SQL: ORA-00926: Missing VALUES or SET keyword
+Elapsed: 00:00:01.069
+Elapsed: 00:00:01.216
+
+Package Body SUB_NEWSLETTER compiled
+
+Elapsed: 00:00:01.083
+Elapsed: 00:00:01.228
+
+Package Body SUB_GDPR compiled
+
+Elapsed: 00:00:01.078
+Elapsed: 00:00:01.225
+Elapsed: 00:00:01.374
+=== deploy type bodies ===
+Elapsed: 00:00:00.613
+=== deploy standalone database objects ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.349
+Rollback
+BEGIN
+*
+ERROR at line 1:
+ORA-27486: insufficient privileges
+ORA-06512: at "SYS.DBMS_ISCHED", line 191
+ORA-06512: at "SYS.DBMS_SCHEDULER", line 332
+ORA-06512: at line 2
+
+https://docs.oracle.com/error-help/db/ora-27486/
+
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-27486/
+https://docs.oracle.com/error-help/db/ora-06512/
+Elapsed: 00:00:00.686
+Elapsed: 00:00:00.831
+Elapsed: 00:00:00.977
+Elapsed: 00:00:01.126
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0

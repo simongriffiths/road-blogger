@@ -1,0 +1,37 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=test/contract/email_queue_module.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_225613
+
+SQLcl: Release 26.1 Production on Mon Jun 01 22:56:13 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+Elapsed: 00:00:00.044
+Elapsed: 00:00:00.038
+    into l_status, l_attempt_count, l_message
+                                    *
+ERROR at line 114:
+ORA-06550: line 114, column 37:
+PLS-00201: identifier 'L_MESSAGE' must be declared
+ORA-06550: line 114, column 10:
+PL/SQL: ORA-03056: invalid expression in SELECT INTO clause
+ORA-06550: line 113, column 3:
+PL/SQL: SQL Statement ignored
+ORA-06550: line 120, column 91:
+PLS-00201: identifier 'L_MESSAGE' must be declared
+ORA-06550: line 120, column 3:
+PL/SQL: Statement ignored
+
+https://docs.oracle.com/error-help/db/ora-06550/
+
+Elapsed: 00:00:00.141
+Elapsed: 00:00:00.160
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0

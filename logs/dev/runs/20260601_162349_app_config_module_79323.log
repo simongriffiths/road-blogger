@@ -1,0 +1,40 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=test/contract/app_config_module.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_162349
+
+SQLcl: Release 26.1 Production on Mon Jun 01 16:23:49 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+Elapsed: 00:00:00.061
+Elapsed: 00:00:00.035
+-- APP_CONFIG Contract --
+  PASS: set_value normalises keys
+  PASS: get_value normalises lookup keys
+  PASS: set_value updates existing keys
+  PASS: nullable optional value returns null
+  PASS: missing key returns null
+  PASS: required missing key raises
+  PASS: allowed origin exact match
+  PASS: allowed origin trims input
+  PASS: unknown origin rejected
+  PASS: null origin rejected
+  PASS: invalid allowlist fails closed
+
+APP_CONFIG contract complete.
+Passed: 11
+Failed: 0
+
+Elapsed: 00:00:00.091
+Elapsed: 00:00:00.109
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

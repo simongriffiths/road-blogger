@@ -1,0 +1,123 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=db/setup/upgrade_analytics_session_context.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260608_181934
+
+SQLcl: Release 26.1 Production on Mon Jun 08 18:19:36 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+=== upgrade analytics session context ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.124
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.038
+
+Comment created.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.059
+
+View V_ANALYTICS_SESSIONS created.
+
+Elapsed: 00:00:00.044
+
+Package Body BLOG_ANALYTICS_API compiled
+
+Elapsed: 00:00:00.120
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.400
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.049
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.044
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.036
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.038
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.040
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.035
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.038
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.036
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.042
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.039
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+Commit complete.
+
+Elapsed: 00:00:00.034
+GDPR admin endpoints published.
+=== analytics session context upgrade complete ===
+Elapsed: 00:00:00.099
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

@@ -1,0 +1,6 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=deploy/create/70_package_bodies.sql
+[INFO] LOG_LEVEL=debug
+[INFO] TIMESTAMP=20260601_182106

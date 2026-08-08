@@ -1,0 +1,34 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=test/contract/subscriber_module.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_120739
+
+SQLcl: Release 26.1 Production on Mon Jun 01 12:07:40 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+
+-- Setup: clean test data --
+
+UNEXPECTED ERROR: ORA-12839: cannot modify an object in parallel after modifying it
+Test run aborted. Check schema and package compilation.
+
+DECLARE
+*
+ERROR at line 1:
+ORA-12839: cannot modify an object in parallel after modifying it
+ORA-06512: at line 445
+ORA-06512: at line 58
+
+https://docs.oracle.com/error-help/db/ora-12839/
+
+Elapsed: 00:00:00.762
+Elapsed: 00:00:00.780
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0

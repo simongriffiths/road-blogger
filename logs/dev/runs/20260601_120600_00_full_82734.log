@@ -1,0 +1,451 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=deploy/create/00_full.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_120600
+
+SQLcl: Release 26.1 Production on Mon Jun 01 12:06:01 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+=== ROAD Blogger full deploy ===
+=== deploy types ===
+Elapsed: 00:00:00.077
+=== deploy sequences ===
+
+Sequence SEQ_SUBSCRIBERS created.
+
+Elapsed: 00:00:00.055
+Elapsed: 00:00:00.072
+
+Sequence SEQ_NEWSLETTER_SENDS created.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.058
+
+Sequence SEQ_SEND_RECIPIENTS created.
+
+Elapsed: 00:00:00.050
+Elapsed: 00:00:00.067
+
+Sequence SEQ_LINK_REGISTRY created.
+
+Elapsed: 00:00:00.044
+Elapsed: 00:00:00.062
+
+Sequence SEQ_OPEN_EVENTS created.
+
+Elapsed: 00:00:00.050
+Elapsed: 00:00:00.070
+
+Sequence SEQ_CLICK_EVENTS created.
+
+Elapsed: 00:00:00.051
+Elapsed: 00:00:00.069
+
+Sequence SEQ_RATE_LIMIT_LOG created.
+
+Elapsed: 00:00:00.041
+Elapsed: 00:00:00.059
+Elapsed: 00:00:00.077
+=== deploy tables ===
+
+Table UI_ASSETS created.
+
+Elapsed: 00:00:00.152
+Elapsed: 00:00:00.170
+
+Table SUBSCRIBERS created.
+
+Elapsed: 00:00:00.068
+
+Comment created.
+
+Elapsed: 00:00:00.041
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.040
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.058
+
+Table SUPPRESSION_LIST created.
+
+Elapsed: 00:00:00.062
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.040
+
+Comment created.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.058
+
+Table RATE_LIMIT_LOG created.
+
+Elapsed: 00:00:00.048
+
+Comment created.
+
+Elapsed: 00:00:00.039
+Elapsed: 00:00:00.056
+
+Table NEWSLETTER_SENDS created.
+
+Elapsed: 00:00:00.060
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.041
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.049
+Elapsed: 00:00:00.066
+
+Table SEND_RECIPIENTS created.
+
+Elapsed: 00:00:00.062
+
+Comment created.
+
+Elapsed: 00:00:00.038
+
+Comment created.
+
+Elapsed: 00:00:00.042
+
+Comment created.
+
+Elapsed: 00:00:00.039
+
+Comment created.
+
+Elapsed: 00:00:00.038
+Elapsed: 00:00:00.058
+
+Table LINK_REGISTRY created.
+
+Elapsed: 00:00:00.061
+
+Comment created.
+
+Elapsed: 00:00:00.041
+
+Comment created.
+
+Elapsed: 00:00:00.041
+
+Comment created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.062
+
+Table OPEN_EVENTS created.
+
+Elapsed: 00:00:00.055
+
+Comment created.
+
+Elapsed: 00:00:00.038
+Elapsed: 00:00:00.056
+
+Table CLICK_EVENTS created.
+
+Elapsed: 00:00:00.057
+
+Comment created.
+
+Elapsed: 00:00:00.039
+Elapsed: 00:00:00.057
+Elapsed: 00:00:00.074
+=== deploy indexes ===
+
+Index UQ_SUBSCRIBERS_EMAIL created.
+
+Elapsed: 00:00:00.054
+Elapsed: 00:00:00.071
+
+Index UQ_SUPPRESSION_EMAIL created.
+
+Elapsed: 00:00:00.045
+Elapsed: 00:00:00.062
+
+Index IDX_SUBSCRIBERS_STATUS created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.059
+
+Index IDX_SUBSCRIBERS_CONFIRM_TOKEN created.
+
+Elapsed: 00:00:00.043
+Elapsed: 00:00:00.060
+
+Index IDX_SUBSCRIBERS_UNSUB_TOKEN created.
+
+Elapsed: 00:00:00.043
+Elapsed: 00:00:00.060
+
+Index IDX_SUBSCRIBERS_PENDING_TS created.
+
+Elapsed: 00:00:00.043
+Elapsed: 00:00:00.061
+
+Index IDX_RATE_LIMIT_IP_TS created.
+
+Elapsed: 00:00:00.047
+Elapsed: 00:00:00.065
+
+Index IDX_SR_SEND_STATUS created.
+
+Elapsed: 00:00:00.046
+Elapsed: 00:00:00.064
+
+Index IDX_SR_OPEN_TOKEN created.
+
+Elapsed: 00:00:00.041
+Elapsed: 00:00:00.059
+
+Index IDX_SR_UNSUB_TOKEN created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.060
+
+Index IDX_LR_TOKEN created.
+
+Elapsed: 00:00:00.046
+Elapsed: 00:00:00.068
+
+Index IDX_OE_SEND_ID created.
+
+Elapsed: 00:00:00.044
+Elapsed: 00:00:00.063
+
+Index IDX_OE_SUBSCRIBER_ID created.
+
+Elapsed: 00:00:00.044
+Elapsed: 00:00:00.064
+
+Index IDX_CE_SEND_ID created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.061
+
+Index IDX_CE_SUBSCRIBER_ID created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.062
+
+Index IDX_CE_LINK_ID created.
+
+Elapsed: 00:00:00.043
+Elapsed: 00:00:00.062
+Elapsed: 00:00:00.081
+=== deploy synonyms ===
+Elapsed: 00:00:00.086
+=== deploy views ===
+
+View V_ACTIVE_SUBSCRIBERS created.
+
+Elapsed: 00:00:00.055
+Elapsed: 00:00:00.073
+
+View V_SEND_SUMMARY created.
+
+Elapsed: 00:00:00.050
+Elapsed: 00:00:00.068
+
+View V_SUBSCRIBER_GROWTH created.
+
+Elapsed: 00:00:00.044
+Elapsed: 00:00:00.061
+Elapsed: 00:00:00.080
+=== deploy package specs ===
+
+Package UI_ASSETS_API compiled
+
+Elapsed: 00:00:00.133
+Elapsed: 00:00:00.151
+
+Package SUB_API compiled
+
+Elapsed: 00:00:00.093
+Elapsed: 00:00:00.111
+
+Package SUB_EMAIL compiled
+
+Elapsed: 00:00:00.091
+Elapsed: 00:00:00.110
+
+Package SUB_NEWSLETTER compiled
+
+Elapsed: 00:00:00.088
+Elapsed: 00:00:00.107
+
+Package SUB_GDPR compiled
+
+Elapsed: 00:00:00.092
+Elapsed: 00:00:00.131
+Elapsed: 00:00:00.151
+=== deploy package bodies ===
+
+Package Body UI_ASSETS_API compiled
+
+Elapsed: 00:00:00.091
+Elapsed: 00:00:00.109
+
+Package Body SUB_EMAIL compiled
+
+Elapsed: 00:00:00.136
+Elapsed: 00:00:00.154
+
+Package Body SUB_API compiled
+
+
+Errors for PACKAGE BODY SUB_API:
+
+LINE/COL ERROR
+-------- ---------------------------------------------------
+256/9    PL/SQL: SQL Statement ignored
+261/24   PL/SQL: ORA-60535: invalid identifier
+Elapsed: 00:00:00.360
+Elapsed: 00:00:00.381
+
+Package Body SUB_NEWSLETTER compiled
+
+Elapsed: 00:00:00.298
+Elapsed: 00:00:00.317
+
+Package Body SUB_GDPR compiled
+
+
+Errors for PACKAGE BODY SUB_GDPR:
+
+LINE/COL ERROR
+-------- -----------------------------------------------------------------
+46/9     PL/SQL: Statement ignored
+47/13    PLS-00201: identifier 'DBMS_CRYPTO' must be declared
+Elapsed: 00:00:00.160
+Elapsed: 00:00:00.178
+Elapsed: 00:00:00.197
+=== deploy type bodies ===
+Elapsed: 00:00:00.084
+=== deploy standalone database objects ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.078
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.082
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.052
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.050
+
+Commit complete.
+
+Elapsed: 00:00:00.038
+
+[1mJOB_NAME[m                    [1mENABLED[m    [1mSTATE[m        [1mREPEAT_INTERVAL[m                               
+___________________________ __________ ____________ _____________________________________________ 
+JOB_PROCESS_SEND_QUEUE      TRUE       SCHEDULED    FREQ=MINUTELY;INTERVAL=15                     
+JOB_PURGE_PENDING_SUBS      TRUE       SCHEDULED    FREQ=DAILY;BYHOUR=2;BYMINUTE=0;BYSECOND=0     
+JOB_PURGE_RATE_LIMIT_LOG    TRUE       SCHEDULED    FREQ=DAILY;BYHOUR=2;BYMINUTE=15;BYSECOND=0    
+
+3 rows selected. 
+
+Elapsed: 00:00:00.313
+Scheduler jobs created.
+Elapsed: 00:00:00.348
+Elapsed: 00:00:00.366
+=== deploy ORDS modules ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.048
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.038
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.067
+Elapsed: 00:00:00.085
+Rollback
+BEGIN
+*
+ERROR at line 1:
+ORA-20049: Cannot alter the url mapping while the schema is enabled. Try disabling the schema first.
+ORA-06512: at "ORDS_METADATA.ORDS", line 183
+ORA-06512: at "ORDS_METADATA.ORDS_INTERNAL", line 1847
+ORA-06512: at "ORDS_METADATA.ORDS_INTERNAL", line 1594
+ORA-06512: at "ORDS_METADATA.ORDS_INTERNAL", line 1124
+ORA-06512: at "ORDS_METADATA.ORDS_INTERNAL", line 1069
+ORA-06512: at "ORDS_METADATA.ORDS_INTERNAL", line 1205
+ORA-06512: at "ORDS_METADATA.ORDS", line 167
+ORA-06512: at line 2
+
+https://docs.oracle.com/error-help/db/ora-20049/
+
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-20049/
+https://docs.oracle.com/error-help/db/ora-06512/
+Elapsed: 00:00:00.107
+Elapsed: 00:00:00.124
+Elapsed: 00:00:00.142
+Elapsed: 00:00:00.160
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0

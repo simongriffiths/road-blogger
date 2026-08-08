@@ -1,0 +1,52 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=tmp_subscribe_diagnostic.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_223729
+
+SQLcl: Release 26.1 Production on Mon Jun 01 22:37:30 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+=== subscriber row ===
+
+   [1mSUBSCRIBER_ID[m [1mEMAIL[m                               [1mSTATUS[m     [1mSIGNUP_IP[m        [1mSIGNUP_SOURCE_URL[m    [1mCREATED_TS[m                         
+________________ ___________________________________ __________ ________________ ____________________ __________________________________ 
+               7 codex-subscribe-test@example.com    PENDING    146.90.155.20                         01-JUN-26 09.37.07.637708000 PM    
+
+1 row selected. 
+
+Elapsed: 00:00:00.280
+=== email queue row ===
+
+   [1mEMAIL_QUEUE_ID[m [1mEMAIL_TYPE[m              [1mSTATUS[m    [1mCREATED_TS[m                             [1mLAST_ERROR[m                  
+_________________ _______________________ _________ ______________________________________ ___________________________ 
+                4 CONFIRM_SUBSCRIPTION    FAILED    01-JUN-26 09.37.07.639764000 PM GMT    Delivery attempt failed.    
+
+1 row selected. 
+
+Elapsed: 00:00:00.134
+=== package status ===
+
+[1mOBJECT_NAME[m       [1mOBJECT_TYPE[m     [1mOBJECT_STATUS[m    
+_________________ _______________ ________________ 
+APP_CONFIG_API    PACKAGE         VALID            
+APP_CONFIG_API    PACKAGE BODY    VALID            
+SUB_API           PACKAGE         VALID            
+SUB_API           PACKAGE BODY    VALID            
+SUB_EMAIL         PACKAGE         VALID            
+SUB_EMAIL         PACKAGE BODY    VALID            
+
+6 rows selected. 
+
+Elapsed: 00:00:00.038
+Elapsed: 00:00:00.056
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

@@ -1,0 +1,80 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/var/folders/79/xscqxgbs36s2gc1c40cctsj00000gp/T/tmp.VMC6eXafoG/index_hugo_content.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_200911
+
+SQLcl: Release 26.1 Production on Mon Jun 01 20:09:12 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+
+Session altered.
+
+Elapsed: 00:00:00.045
+
+Session altered.
+
+Elapsed: 00:00:00.036
+IMPORT_RUN_ID=11
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.285
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.601
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.200
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.219
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.239
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.103
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.112
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.218
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.208
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.295
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.147
+IMPORT_COMPLETE=11
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.184
+Elapsed: 00:00:00.221
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

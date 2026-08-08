@@ -1,0 +1,27 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=tmp_test_smtp_send.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260602_122434
+
+SQLcl: Release 26.1 Production on Tue Jun 02 12:24:35 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+sub_email.send_email SMTP error: ORA-29279: SMTP permanent error: 535 Authorization failed: Envelope From address <elvira@elvirasjournal.io> not authorized
+SMTP_TEST=FAILED
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.397
+Elapsed: 00:00:00.414
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

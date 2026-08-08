@@ -1,0 +1,94 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=deploy/drop/00_full.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_120545
+
+SQLcl: Release 26.1 Production on Mon Jun 01 12:05:46 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+=== ROAD Blogger full teardown ===
+=== drop ORDS modules ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.359
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.048
+Elapsed: 00:00:00.065
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.041
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.038
+Elapsed: 00:00:00.054
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.042
+
+Commit complete.
+
+Elapsed: 00:00:00.036
+Elapsed: 00:00:00.053
+Elapsed: 00:00:00.070
+=== drop standalone database objects ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.281
+Elapsed: 00:00:00.297
+=== drop package bodies ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.069
+Elapsed: 00:00:00.085
+=== drop package specs ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.062
+Elapsed: 00:00:00.077
+=== drop views ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.158
+Elapsed: 00:00:00.174
+=== drop indexes ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.074
+Elapsed: 00:00:00.090
+=== drop tables ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.093
+Elapsed: 00:00:00.110
+=== drop sequences ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.048
+Elapsed: 00:00:00.065
+=== drop types ===
+Elapsed: 00:00:00.069
+Elapsed: 00:00:00.085
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

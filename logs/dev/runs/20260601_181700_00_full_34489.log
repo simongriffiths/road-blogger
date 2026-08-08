@@ -1,0 +1,99 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=deploy/drop/00_full.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_181700
+
+SQLcl: Release 26.1 Production on Mon Jun 01 18:17:01 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+=== ROAD Blogger full teardown ===
+=== drop ORDS modules ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.400
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.048
+Elapsed: 00:00:00.065
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.045
+Elapsed: 00:00:00.063
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.038
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.041
+Elapsed: 00:00:00.059
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.040
+
+Commit complete.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.057
+Elapsed: 00:00:00.074
+=== drop standalone database objects ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.326
+Elapsed: 00:00:00.346
+=== drop package bodies ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.203
+Elapsed: 00:00:00.220
+=== drop package specs ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.149
+Elapsed: 00:00:00.166
+=== drop views ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.209
+Elapsed: 00:00:00.227
+=== drop indexes ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.532
+Elapsed: 00:00:00.553
+=== drop tables ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.899
+Elapsed: 00:00:00.917
+=== drop sequences ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.074
+Elapsed: 00:00:00.091
+=== drop types ===
+Elapsed: 00:00:00.071
+Elapsed: 00:00:00.088
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

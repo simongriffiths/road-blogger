@@ -1,0 +1,555 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=deploy/create/00_full.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_125654
+
+SQLcl: Release 26.1 Production on Mon Jun 01 12:56:55 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+=== ROAD Blogger full deploy ===
+=== deploy types ===
+Elapsed: 00:00:00.071
+=== deploy sequences ===
+
+Sequence SEQ_SUBSCRIBERS created.
+
+Elapsed: 00:00:00.044
+Elapsed: 00:00:00.064
+
+Sequence SEQ_NEWSLETTER_SENDS created.
+
+Elapsed: 00:00:00.037
+Elapsed: 00:00:00.053
+
+Sequence SEQ_SEND_RECIPIENTS created.
+
+Elapsed: 00:00:00.036
+Elapsed: 00:00:00.052
+
+Sequence SEQ_LINK_REGISTRY created.
+
+Elapsed: 00:00:00.039
+Elapsed: 00:00:00.056
+
+Sequence SEQ_OPEN_EVENTS created.
+
+Elapsed: 00:00:00.037
+Elapsed: 00:00:00.053
+
+Sequence SEQ_CLICK_EVENTS created.
+
+Elapsed: 00:00:00.037
+Elapsed: 00:00:00.053
+
+Sequence SEQ_RATE_LIMIT_LOG created.
+
+Elapsed: 00:00:00.037
+Elapsed: 00:00:00.054
+Elapsed: 00:00:00.071
+=== deploy tables ===
+
+Table APP_CONFIG created.
+
+Elapsed: 00:00:00.061
+
+Comment created.
+
+Elapsed: 00:00:00.041
+
+Comment created.
+
+Elapsed: 00:00:00.037
+
+Comment created.
+
+Elapsed: 00:00:00.036
+
+Comment created.
+
+Elapsed: 00:00:00.035
+Elapsed: 00:00:00.050
+
+Table UI_ASSETS created.
+
+Elapsed: 00:00:00.056
+Elapsed: 00:00:00.073
+
+Table SUBSCRIBERS created.
+
+Elapsed: 00:00:00.060
+
+Comment created.
+
+Elapsed: 00:00:00.036
+
+Comment created.
+
+Elapsed: 00:00:00.036
+
+Comment created.
+
+Elapsed: 00:00:00.036
+
+Comment created.
+
+Elapsed: 00:00:00.035
+
+Comment created.
+
+Elapsed: 00:00:00.037
+
+Comment created.
+
+Elapsed: 00:00:00.038
+
+Comment created.
+
+Elapsed: 00:00:00.037
+
+Comment created.
+
+Elapsed: 00:00:00.038
+
+Comment created.
+
+Elapsed: 00:00:00.038
+Elapsed: 00:00:00.055
+
+Table SUPPRESSION_LIST created.
+
+Elapsed: 00:00:00.051
+
+Comment created.
+
+Elapsed: 00:00:00.037
+
+Comment created.
+
+Elapsed: 00:00:00.035
+
+Comment created.
+
+Elapsed: 00:00:00.036
+Elapsed: 00:00:00.052
+
+Table RATE_LIMIT_LOG created.
+
+Elapsed: 00:00:00.044
+
+Comment created.
+
+Elapsed: 00:00:00.037
+Elapsed: 00:00:00.053
+
+Table NEWSLETTER_SENDS created.
+
+Elapsed: 00:00:00.053
+
+Comment created.
+
+Elapsed: 00:00:00.035
+
+Comment created.
+
+Elapsed: 00:00:00.036
+
+Comment created.
+
+Elapsed: 00:00:00.035
+
+Comment created.
+
+Elapsed: 00:00:00.035
+Elapsed: 00:00:00.052
+
+Table SEND_RECIPIENTS created.
+
+Elapsed: 00:00:00.055
+
+Comment created.
+
+Elapsed: 00:00:00.036
+
+Comment created.
+
+Elapsed: 00:00:00.043
+
+Comment created.
+
+Elapsed: 00:00:00.038
+
+Comment created.
+
+Elapsed: 00:00:00.038
+Elapsed: 00:00:00.057
+
+Table LINK_REGISTRY created.
+
+Elapsed: 00:00:00.054
+
+Comment created.
+
+Elapsed: 00:00:00.037
+
+Comment created.
+
+Elapsed: 00:00:00.036
+
+Comment created.
+
+Elapsed: 00:00:00.036
+Elapsed: 00:00:00.051
+
+Table OPEN_EVENTS created.
+
+Elapsed: 00:00:00.048
+
+Comment created.
+
+Elapsed: 00:00:00.037
+Elapsed: 00:00:00.052
+
+Table CLICK_EVENTS created.
+
+Elapsed: 00:00:00.049
+
+Comment created.
+
+Elapsed: 00:00:00.041
+Elapsed: 00:00:00.057
+Elapsed: 00:00:00.073
+=== deploy indexes ===
+
+Index UQ_SUBSCRIBERS_EMAIL created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.057
+
+Index UQ_SUPPRESSION_EMAIL created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.059
+
+Index IDX_SUBSCRIBERS_STATUS created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.059
+
+Index IDX_SUBSCRIBERS_CONFIRM_TOKEN created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.058
+
+Index IDX_SUBSCRIBERS_UNSUB_TOKEN created.
+
+Elapsed: 00:00:00.041
+Elapsed: 00:00:00.058
+
+Index IDX_SUBSCRIBERS_PENDING_TS created.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.056
+
+Index IDX_RATE_LIMIT_IP_TS created.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.056
+
+Index IDX_SR_SEND_STATUS created.
+
+Elapsed: 00:00:00.043
+Elapsed: 00:00:00.061
+
+Index IDX_SR_OPEN_TOKEN created.
+
+Elapsed: 00:00:00.041
+Elapsed: 00:00:00.058
+
+Index IDX_SR_UNSUB_TOKEN created.
+
+Elapsed: 00:00:00.039
+Elapsed: 00:00:00.055
+
+Index IDX_LR_TOKEN created.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.057
+
+Index IDX_OE_SEND_ID created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.059
+
+Index IDX_OE_SUBSCRIBER_ID created.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.057
+
+Index IDX_CE_SEND_ID created.
+
+Elapsed: 00:00:00.041
+Elapsed: 00:00:00.058
+
+Index IDX_CE_SUBSCRIBER_ID created.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.056
+
+Index IDX_CE_LINK_ID created.
+
+Elapsed: 00:00:00.042
+Elapsed: 00:00:00.064
+Elapsed: 00:00:00.081
+=== deploy synonyms ===
+Elapsed: 00:00:00.074
+=== deploy views ===
+
+View V_ACTIVE_SUBSCRIBERS created.
+
+Elapsed: 00:00:00.041
+Elapsed: 00:00:00.058
+
+View V_SEND_SUMMARY created.
+
+Elapsed: 00:00:00.046
+Elapsed: 00:00:00.062
+
+View V_SUBSCRIBER_GROWTH created.
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.056
+Elapsed: 00:00:00.072
+=== deploy package specs ===
+
+Package APP_CONFIG_API compiled
+
+Elapsed: 00:00:00.075
+Elapsed: 00:00:00.091
+
+Package UI_ASSETS_API compiled
+
+Elapsed: 00:00:00.074
+Elapsed: 00:00:00.090
+
+Package SUB_API compiled
+
+Elapsed: 00:00:00.086
+Elapsed: 00:00:00.104
+
+Package SUB_EMAIL compiled
+
+Elapsed: 00:00:00.080
+Elapsed: 00:00:00.097
+
+Package SUB_NEWSLETTER compiled
+
+Elapsed: 00:00:00.076
+Elapsed: 00:00:00.092
+
+Package SUB_GDPR compiled
+
+Elapsed: 00:00:00.080
+Elapsed: 00:00:00.116
+Elapsed: 00:00:00.132
+=== deploy package bodies ===
+
+Package Body APP_CONFIG_API compiled
+
+Elapsed: 00:00:00.087
+Elapsed: 00:00:00.103
+
+Package Body UI_ASSETS_API compiled
+
+Elapsed: 00:00:00.076
+Elapsed: 00:00:00.092
+
+Package Body SUB_EMAIL compiled
+
+Elapsed: 00:00:00.128
+Elapsed: 00:00:00.145
+
+Package Body SUB_API compiled
+
+Elapsed: 00:00:00.119
+Elapsed: 00:00:00.135
+
+Package Body SUB_NEWSLETTER compiled
+
+
+Errors for PACKAGE BODY SUB_NEWSLETTER:
+
+LINE/COL ERROR
+-------- -----------------------------------------------------------------
+170/25   PL/SQL: Statement ignored
+170/38   PLS-00201: identifier 'TRACKER_BASE' must be declared
+Elapsed: 00:00:00.178
+Elapsed: 00:00:00.210
+
+Package Body SUB_GDPR compiled
+
+Elapsed: 00:00:00.152
+Elapsed: 00:00:00.167
+Elapsed: 00:00:00.184
+=== deploy type bodies ===
+Elapsed: 00:00:00.066
+=== deploy standalone database objects ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.075
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.058
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.048
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.045
+
+Commit complete.
+
+Elapsed: 00:00:00.034
+
+[1mJOB_NAME[m                    [1mENABLED[m    [1mSTATE[m        [1mREPEAT_INTERVAL[m                               
+___________________________ __________ ____________ _____________________________________________ 
+JOB_PROCESS_SEND_QUEUE      TRUE       SCHEDULED    FREQ=MINUTELY;INTERVAL=15                     
+JOB_PURGE_PENDING_SUBS      TRUE       SCHEDULED    FREQ=DAILY;BYHOUR=2;BYMINUTE=0;BYSECOND=0     
+JOB_PURGE_RATE_LIMIT_LOG    TRUE       SCHEDULED    FREQ=DAILY;BYHOUR=2;BYMINUTE=15;BYSECOND=0    
+
+3 rows selected. 
+
+Elapsed: 00:00:00.058
+Scheduler jobs created.
+Elapsed: 00:00:00.090
+Elapsed: 00:00:00.106
+=== deploy ORDS modules ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.038
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.087
+Elapsed: 00:00:00.102
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.036
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.040
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.036
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.041
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.036
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+Commit complete.
+
+Elapsed: 00:00:00.035
+Subscriber ORDS modules published.
+Elapsed: 00:00:00.069
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.042
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.039
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.040
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.037
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.035
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.036
+
+Commit complete.
+
+Elapsed: 00:00:00.034
+GDPR admin endpoints published.
+Elapsed: 00:00:00.070
+Elapsed: 00:00:00.088
+=== deploy seed data ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.100
+Elapsed: 00:00:00.117
+Elapsed: 00:00:00.134
+=== verify ROAD Blogger deployment ===
+
+   [1mSUBSCRIBER_COUNT[m 
+___________________ 
+                  0 
+
+1 row selected. 
+
+Elapsed: 00:00:00.043
+
+[1mOBJECT_NAME[m       [1mSTATUS[m     
+_________________ __________ 
+SUB_API           VALID      
+SUB_API           VALID      
+SUB_EMAIL         VALID      
+SUB_EMAIL         VALID      
+SUB_GDPR          VALID      
+SUB_GDPR          VALID      
+SUB_NEWSLETTER    VALID      
+SUB_NEWSLETTER    INVALID    
+
+8 rows selected. 
+
+Elapsed: 00:00:00.040
+Elapsed: 00:00:00.057
+Elapsed: 00:00:00.076
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

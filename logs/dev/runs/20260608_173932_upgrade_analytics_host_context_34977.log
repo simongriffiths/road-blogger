@@ -1,0 +1,17 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=db/setup/upgrade_analytics_host_context.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260608_173932
+
+SQLcl: Release 26.1 Production on Mon Jun 08 17:39:36 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connection failed
+  USER          = road_blogger_free_dev
+  URL           = road_blogger_free_dev
+  Error Message = ORA-17868: Unknown host specified.: adb.uk-cardiff-1.oraclecloud.com: nodename nor servname provided, or not known
+https://docs.oracle.com/error-help/db/ora-17868/
+

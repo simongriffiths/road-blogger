@@ -1,0 +1,14 @@
+[INFO] Starting endpoint tests
+[TEST] POST /subscriber/subscribe rejects invalid email
+[PASS] HTTP 400
+[TEST] Invalid email response is classified
+[PASS] Body contains expected fragment
+[TEST] GET /tracker/pixel without token returns 200
+[FAIL] Expected HTTP 200, got HTTP 500
+[FAIL] Response: {
+    "code": "InternalServerError",
+    "title": "Internal Server Error",
+    "message": "Contact your system administrator and provide the request ECID for further diagnostics of this issue.",
+    "type": "tag:oracle.com,2020:error/InternalServerError",
+    "instance": "tag:oracle.com,2020:ecid/0615a479d1a3043101f0ac534f4bfbef"
+}

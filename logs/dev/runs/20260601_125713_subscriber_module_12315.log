@@ -1,0 +1,74 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=test/contract/subscriber_module.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_125713
+
+SQLcl: Release 26.1 Production on Mon Jun 01 12:57:14 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+Elapsed: 00:00:00.036
+Elapsed: 00:00:00.033
+
+-- Setup: clean test data --
+  Test data cleaned.
+
+-- Test 1: Honeypot --
+  PASS: Honeypot returns ok (silent discard)
+  PASS: Honeypot: no subscriber record created
+
+-- Test 2: Invalid email --
+  PASS: Invalid email returns invalid_email
+
+-- Test 3: Valid subscribe --
+sub_email.send_confirmation: failed for subscriber_id=1
+  PASS: Valid subscribe returns ok
+  PASS: Subscriber status is PENDING
+  PASS: Confirm token is not null
+  PASS: Consent recorded
+  PASS: Signup IP recorded
+
+-- Test 4: Duplicate subscribe --
+  PASS: Duplicate subscribe returns ok (no error)
+  PASS: Duplicate subscribe: still only one record
+
+-- Test 5: Invalid confirm token --
+  PASS: Invalid token returns invalid_token
+
+-- Test 6: Valid confirmation --
+  PASS: Valid confirm returns ok
+  PASS: Subscriber status is ACTIVE
+  PASS: Confirm token invalidated after use
+
+-- Test 7: Already confirmed --
+  PASS: Used token returns already_confirmed
+
+-- Test 8: Suppressed email --
+  PASS: Suppressed email returns ok (silent)
+  PASS: Suppressed email: no record created
+
+-- Test 9: Queue newsletter send --
+
+UNEXPECTED ERROR: ORA-06508: PL/SQL: could not find program unit being called
+Test run aborted. Check schema and package compilation.
+
+DECLARE
+*
+ERROR at line 1:
+ORA-04063: package body "ROAD_BLOGGER_FREE_DEV.SUB_NEWSLETTER" has errors
+ORA-06512: at line 445
+ORA-06508: PL/SQL: could not find program unit being called: "ROAD_BLOGGER_FREE_DEV.SUB_NEWSLETTER"
+ORA-06512: at line 262
+
+https://docs.oracle.com/error-help/db/ora-04063/
+
+Elapsed: 00:00:00.564
+Elapsed: 00:00:00.580
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0

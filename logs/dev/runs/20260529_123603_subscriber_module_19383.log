@@ -1,0 +1,42 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_dev
+[INFO] SCRIPT=test/contract/subscriber_module.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260529_123603
+
+SQLcl: Release 26.1 Production on Fri May 29 12:36:04 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+    assert('Consent recorded', 'Y', (SELECT consent_given FROM subscribers WHERE subscriber_id = l_sub_id));
+                                     *
+ERROR at line 127:
+ORA-06550: line 127, column 38:
+PLS-00103: Encountered the symbol "SELECT" when expecting one of the following:
+
+   ( - + case for mod new not null <an identifier>
+   <a double-quoted delimited-identifier> <a bind variable>
+   continue avg count current exists max min prior sql stddev
+   sum variance execute forall merge time timestamp interval
+   date <a string literal with character set specification>
+   <a number> <a single-quoted SQL string> pipe
+   <an alternatively-quoted string literal with character set specification>
+   <an alte
+ORA-06550: line 127, column 106:
+PLS-00103: Encountered the symbol ")" when expecting one of the following:
+
+   . ( * @ % & - + ; / at for mod remainder rem
+   <an exponent (**)> and or group having intersect minus order
+   start union where connect || multiset <=> <-> <#>
+
+https://docs.oracle.com/error-help/db/ora-06550/
+
+Elapsed: 00:00:00.701
+Elapsed: 00:00:00.850
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0

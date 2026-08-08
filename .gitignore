@@ -1,12 +1,9 @@
 .DS_Store
-logs/**/*.log
 node_modules/
 dist/
 *.tsbuildinfo
 .env
 .env.local
-.codex/db-history.sqlite
-.codex/db-history.sqlite-*
 config/connections.conf
 .npm-cache/
 .playwright-browsers/

@@ -1,0 +1,48 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=tmp_subscribe_cleanup.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_224943
+
+SQLcl: Release 26.1 Production on Mon Jun 01 22:49:44 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+
+Session altered.
+
+Elapsed: 00:00:00.041
+
+0 rows deleted.
+
+Elapsed: 00:00:00.051
+
+0 rows deleted.
+
+Elapsed: 00:00:00.047
+
+0 rows deleted.
+
+Elapsed: 00:00:00.133
+
+3 rows deleted.
+
+Elapsed: 00:00:00.053
+
+3 rows deleted.
+
+Elapsed: 00:00:00.057
+
+Commit complete.
+
+Elapsed: 00:00:00.038
+Elapsed: 00:00:00.057
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

@@ -1,0 +1,35 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=test/contract/email_queue_module.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260602_123046
+
+SQLcl: Release 26.1 Production on Tue Jun 02 12:30:47 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+Elapsed: 00:00:00.037
+Elapsed: 00:00:00.032
+-- EMAIL_QUEUE Contract --
+  PASS: enqueue creates pending row
+  PASS: enqueue starts with zero attempts
+  PASS: enqueue is idempotent for active row
+  PASS: processor increments attempt count
+  PASS: processor sends row when SMTP is configured
+  PASS: processor clears last error after send
+
+EMAIL_QUEUE contract complete.
+Passed: 6
+Failed: 0
+
+Elapsed: 00:00:00.444
+Elapsed: 00:00:00.460
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END

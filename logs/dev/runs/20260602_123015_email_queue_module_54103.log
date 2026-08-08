@@ -1,0 +1,49 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=test/contract/email_queue_module.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260602_123015
+
+SQLcl: Release 26.1 Production on Tue Jun 02 12:30:15 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+Elapsed: 00:00:00.039
+Elapsed: 00:00:00.036
+-- EMAIL_QUEUE Contract --
+  PASS: enqueue creates pending row
+  PASS: enqueue starts with zero attempts
+  PASS: enqueue is idempotent for active row
+  FAIL: processor records failed send without SMTP config
+        Expected: FAILED
+        Actual:   SENT
+  PASS: processor increments attempt count
+  FAIL: processor records missing SMTP config
+        Expected: SMTP configuration is incomplete.
+        Actual:   <<NULL>>
+  FAIL: enqueue resets failed row for retry
+        Expected: PENDING
+        Actual:   SENT
+
+EMAIL_QUEUE contract complete.
+Passed: 4
+Failed: 3
+
+declare
+*
+ERROR at line 1:
+ORA-20999: EMAIL_QUEUE contract failed.
+ORA-06512: at line 148
+ORA-06512: at line 142
+
+https://docs.oracle.com/error-help/db/ora-20999/
+
+Elapsed: 00:00:00.551
+Elapsed: 00:00:00.571
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0

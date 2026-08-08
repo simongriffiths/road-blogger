@@ -1,0 +1,42 @@
+[INFO] START
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=tmp_refresh_email_error.sql
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260601_225644
+
+SQLcl: Release 26.1 Production on Mon Jun 01 22:56:45 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+
+
+1 row updated.
+
+Elapsed: 00:00:00.156
+
+Commit complete.
+
+Elapsed: 00:00:00.042
+sub_email.send_confirmation: failed for subscriber_id=6
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.536
+
+[1mEMAIL[m                          [1mSTATUS[m       [1mATTEMPT_COUNT[m [1mLAST_ATTEMPT_TS[m                        [1mLAST_ERROR[m                              
+______________________________ _________ ________________ ______________________________________ _______________________________________ 
+simon.j.griffiths@gmail.com    FAILED                   8 01-JUN-26 09.56.47.583453000 PM GMT    SMTP credentials are not configured.    
+
+1 row selected. 
+
+Elapsed: 00:00:00.100
+Elapsed: 00:00:00.118
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.2.2.0 - Production
+Version 23.26.2.2.0
+[INFO] SQLCL_EXIT=0
+[INFO] END
