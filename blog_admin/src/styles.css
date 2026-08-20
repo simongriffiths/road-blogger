@@ -1,7 +1,24 @@
+/* road-blogger admin styles.
+ *
+ * Design tokens live in tokens.css -- tier 1 of planning/ui-theme-standards-v1.md (in road-kit),
+ * shared byte-identical across the road-* apps. Two app-specific tokens are declared below.
+ *
+ * NO COLOUR, RADIUS OR FONT-FAMILY LITERALS BELOW THIS BLOCK. Take them from a token so a change
+ * to the shared layer reaches every road-* app.
+ */
+@import './tokens.css';
+
+:root {
+  /* road-blogger's own. Neither has a use outside this app: --pill-bg tints the filter pills,
+   * --primary-light is the top stop of the bar-chart gradient. */
+  --pill-bg: #e8f0ea;
+  --primary-light: #3c826d;
+}
+
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #1d2522;
-  background: #f6f7f4;
+  color: var(--ink);
+  background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -40,12 +57,12 @@ textarea {
 
 .topbar {
   padding-bottom: 1.1rem;
-  border-bottom: 1px solid #d6ded7;
+  border-bottom: 1px solid var(--border);
 }
 
 .eyebrow {
   margin: 0 0 0.35rem;
-  color: #5d6e65;
+  color: var(--ink-eyebrow);
   font-size: 0.78rem;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -77,10 +94,10 @@ p {
 .status-pill {
   flex: 0 0 auto;
   padding: 0.35rem 0.65rem;
-  border: 1px solid #b9c6bb;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  color: #294137;
-  background: #e8f0ea;
+  color: var(--ink);
+  background: var(--pill-bg);
   font-size: 0.85rem;
 }
 
@@ -94,16 +111,16 @@ p {
 .tab {
   min-height: 2.35rem;
   padding: 0.45rem 0.8rem;
-  border: 1px solid #b8c6bd;
-  background: #ffffff;
-  color: #26322e;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
   border-radius: 0.35rem;
 }
 
 .tab--active {
-  border-color: #2c6f5b;
-  background: #2c6f5b;
-  color: #ffffff;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
 }
 
 .stats-page {
@@ -124,7 +141,7 @@ p {
 }
 
 .timestamp {
-  color: #5e6a66;
+  color: var(--ink-muted);
   font-size: 0.88rem;
   white-space: nowrap;
 }
@@ -132,10 +149,10 @@ p {
 .primary-action {
   min-height: 2.35rem;
   padding: 0.5rem 0.8rem;
-  border: 1px solid #2c6f5b;
+  border: 1px solid var(--primary);
   border-radius: 0.35rem;
-  background: #2c6f5b;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--surface);
   cursor: pointer;
 }
 
@@ -162,7 +179,7 @@ p {
 
 .segmented-control legend,
 .select-control span {
-  color: #5b6a65;
+  color: var(--ink-muted);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -178,17 +195,17 @@ p {
   min-height: 2.25rem;
   min-width: 3.1rem;
   padding: 0.42rem 0.65rem;
-  border: 1px solid #b8c6bd;
+  border: 1px solid var(--border-strong);
   border-radius: 0.35rem;
-  background: #ffffff;
-  color: #26322e;
+  background: var(--surface);
+  color: var(--ink);
   cursor: pointer;
 }
 
 .segment--active {
-  border-color: #2c6f5b;
-  background: #2c6f5b;
-  color: #ffffff;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
 }
 
 .select-control {
@@ -201,25 +218,25 @@ p {
   min-height: 2.25rem;
   max-width: 100%;
   padding: 0.42rem 0.55rem;
-  border: 1px solid #b8c6bd;
+  border: 1px solid var(--border-strong);
   border-radius: 0.35rem;
-  background: #ffffff;
-  color: #26322e;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .notice,
 .empty-state {
-  border: 1px solid #d2ddd5;
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: #ffffff;
-  color: #34423d;
+  background: var(--surface);
+  color: var(--ink-muted);
   padding: 0.9rem 1rem;
 }
 
 .notice--warning {
-  border-color: #d9bf8f;
-  background: #fff8eb;
-  color: #584013;
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
 }
 
 .empty-state {
@@ -230,7 +247,7 @@ p {
 .empty-state p,
 .panel-heading p,
 .secondary-text {
-  color: #61706b;
+  color: var(--ink-muted);
   font-size: 0.88rem;
 }
 
@@ -242,10 +259,10 @@ p {
 
 .metric,
 .panel {
-  border: 1px solid #d4ddd6;
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(25, 44, 36, 0.04);
+  background: var(--surface);
+  box-shadow: 0 1px 2px var(--shadow-panel);
 }
 
 .metric {
@@ -256,7 +273,7 @@ p {
 }
 
 .metric span {
-  color: #60706a;
+  color: var(--ink-muted);
   font-size: 0.82rem;
 }
 
@@ -274,11 +291,11 @@ p {
 .panel-heading {
   min-height: 4.25rem;
   padding: 0.95rem 1rem;
-  border-bottom: 1px solid #e0e7e1;
+  border-bottom: 1px solid var(--divider);
 }
 
 .panel-total {
-  color: #2c6f5b;
+  color: var(--primary);
   font-size: 1.35rem;
   font-weight: 700;
 }
@@ -313,7 +330,7 @@ p {
 
 .bar-value {
   min-height: 1.2rem;
-  color: #52625d;
+  color: var(--ink-muted);
   font-size: 0.7rem;
   text-align: center;
 }
@@ -322,13 +339,13 @@ p {
   width: 100%;
   min-height: 1px;
   border-radius: 0.2rem 0.2rem 0 0;
-  background: linear-gradient(180deg, #3c826d 0%, #2c6f5b 100%);
+  background: linear-gradient(180deg, var(--primary-light) 0%, var(--primary) 100%);
 }
 
 .bar-label {
   justify-self: center;
   margin-top: 0.45rem;
-  color: #65736e;
+  color: var(--ink-muted);
   font-size: 0.68rem;
   line-height: 1.05;
   text-align: center;
@@ -345,20 +362,20 @@ table {
 th,
 td {
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #edf1ed;
+  border-bottom: 1px solid var(--divider);
   text-align: left;
   vertical-align: top;
 }
 
 th {
-  color: #51635c;
+  color: var(--ink-muted);
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 td {
-  color: #26322e;
+  color: var(--ink);
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
@@ -387,7 +404,7 @@ tbody tr:last-child td {
 }
 
 .empty-cell {
-  color: #697873;
+  color: var(--ink-muted);
   text-align: center;
 }
 
