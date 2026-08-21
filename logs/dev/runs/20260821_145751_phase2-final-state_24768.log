@@ -1,0 +1,92 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_145751_phase2-final-state_24768
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/phase2-final-state.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/phase2-final-state.sql
+[INFO] SCRIPT_SHA256=cb5c9b546df4ebfd8845140b835db6d667bb978dbecdf3f28eb1b98a95cf0c63
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_145751
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_145751_phase2-final-state_24768.log
+
+[INTENT]
+Purpose: Record the final phase 2 state -- context, assertions, principals and the
+  administrator's effective permissions.
+Approach: Read-only. Uses ALL_CONTEXT and ALL_ASSERTIONS; the run at 20260821_145733 failed with
+  ORA-00942 on USER_CONTEXT, which does not exist for this schema.
+Reason: build-plan-01-auth0-adoption.md phase 2 sign-off.
+Expected objects: Read-only diagnostic output. No changes.
+Risk: Low. Makes no changes.
+Prior history checked: 20260821_145733 failed on the view name only; objects were all VALID.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 14:57:52 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== application context owned by this schema ===
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.963
+=== assertions ===
+
+[1mASSERTION_NAME[m               [1mSTATUS[m     
+____________________________ __________ 
+ROAD_RESERVED_COMPOSITION    ENABLED    
+ROAD_ADMIN_REACHABLE         ENABLED    
+
+2 rows selected. 
+
+Elapsed: 00:00:00.543
+=== principals ===
+
+   [1mPRINCIPAL_ID[m [1mSUBJECT[m                           [1mDISPLAY_NAME[m               [1mSTATUS[m    
+_______________ _________________________________ __________________________ _________ 
+              1 auth0|6a8843653869644410786a7f    Bootstrap Administrator    ACTIVE    
+
+1 row selected. 
+
+Elapsed: 00:00:00.468
+=== effective permissions of the administrator ===
+
+[1mPERMISSION_NAME[m           
+_________________________ 
+blog.reports.read         
+blog.subscriber.erase     
+blog.subscriber.read      
+road.permission.define    
+road.role.compose         
+road.role.define          
+road.role.grant           
+road.role.revoke          
+session.read              
+
+9 rows selected. 
+
+Elapsed: 00:00:00.474
+Elapsed: 00:00:00.494
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.046
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

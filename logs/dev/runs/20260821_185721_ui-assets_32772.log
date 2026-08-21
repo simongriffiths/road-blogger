@@ -1,0 +1,75 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_185721_ui-assets_32772
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/ui-assets.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/ui-assets.sql
+[INFO] SCRIPT_SHA256=ed3d7a41d63c7169a090cf1323e9c135e804769187864fddf42d5bfcd588ec74
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_185721
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_185721_ui-assets_32772.log
+
+[INTENT]
+Purpose: List what UI_ASSETS actually holds, to confirm the deploy replaced index.html and left
+  no stale bundle being served.
+Approach: Read-only query of UI_ASSETS.
+Reason: The admin page reportedly looks unchanged after a deploy that did upload. Established by
+  curl that the SERVED bundle contains the new code, so the remaining candidates are browser
+  caching or a stale row.
+Expected objects: Read-only diagnostic output. No changes.
+Risk: Low. Makes no changes.
+Prior history checked: deploy-react.sh reported UPLOAD_COMPLETE at 20260821_1854.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 18:57:21 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+
+[1mRELATIVE_PATH[m                [1mCONTENT_TYPE[m                  [1mBYTES[m [1mUPDATED_UTC[m            
+____________________________ _________________________ _________ ______________________ 
+assets/index-BkGRA115.css    text/css                       6315 2026-08-21 17:47:53    
+assets/index-Bnx2TRHc.js     application/javascript       512092 2026-08-21 17:48:15    
+assets/index-BwFwbNNI.js     application/javascript       511898 2026-08-21 17:44:11    
+assets/index-CN4kHab3.css    text/css                       4358 2026-06-12 09:23:38    
+assets/index-CRtQPC5x.js     application/javascript       568712 2026-08-21 17:55:00    
+assets/index-CU5XIDLm.js     application/javascript       298297 2026-06-12 13:08:10    
+assets/index-Cn6ovtM4.css    text/css                       6242 2026-08-21 17:26:18    
+assets/index-CrqzSM43.js     application/javascript       296446 2026-06-12 09:23:53    
+assets/index-Cxaz9Cdw.js     application/javascript       296418 2026-06-12 08:33:35    
+assets/index-D-SE8-bm.js     application/javascript       510572 2026-08-21 17:26:40    
+assets/index-DCbBnjhD.js     application/javascript       296439 2026-06-12 08:44:34    
+assets/index-DW9A86-U.js     application/javascript       510935 2026-08-21 17:36:02    
+assets/index-DhjwtfN0.css    text/css                       5209 2026-06-12 13:21:04    
+assets/index-DluI4BkO.js     application/javascript       298321 2026-06-12 13:21:36    
+assets/index-DlwvSTtl.css    text/css                      11867 2026-08-21 17:55:04    
+assets/index-nZYiUAkN.js     application/javascript       296463 2026-06-12 09:11:22    
+index.html                   text/html                       465 2026-08-21 17:55:07    
+
+17 rows selected. 
+
+Elapsed: 00:00:00.369
+Elapsed: 00:00:00.386
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.037
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

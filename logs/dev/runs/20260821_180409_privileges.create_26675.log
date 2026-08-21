@@ -1,0 +1,74 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_180409_privileges.create_26675
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=api/modules/session/privileges.create.sql
+[INFO] SCRIPT_PATH=/Users/simon/Projects/road-blogger/api/modules/session/privileges.create.sql
+[INFO] SCRIPT_SHA256=ebcd22b9409ca4ace07762fc7161c1038d82b782a47a1b2f3191a21ee4531b87
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_180409
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_180409_privileges.create_26675.log
+
+[INTENT]
+Purpose: Protect the /session/ endpoints with the scope-based privilege session.me.read.
+Approach: Delete then define, with an EMPTY roles array, over /session/*.
+Reason: build-plan-01-auth0-adoption.md phase 3. The privilege name is also the Auth0 permission
+  name and the text ORDS looks for in the token's scope claim -- all three are one string, and
+  session.me.read is already granted to both the ADMIN and USER Auth0 roles (verified
+  2026-08-21).
+Expected objects:
+  ORDS privilege session.me.read over /session/*
+Risk: Low. Adds protection to a module that has no other guard. Phase 1's blog.api covers
+  /admin/* only, so without this /session/me/ would be public -- and it reports a principal's
+  roles and permissions.
+Prior history checked: phase 1's api/modules/admin/privileges.create.sql is the pattern this
+  follows, including the empty roles array and the ORA-00904 fix in its verification query.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 18:04:10 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.274
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.045
+=== privilege patterns in this schema ===
+
+[1mPRIVILEGE_NAME[m                     [1mPATTERN[m       
+__________________________________ _____________ 
+blog.api                           /admin/*      
+oracle.soda.privilege.developer    /soda/*       
+session.me.read                    /session/*    
+
+3 rows selected. 
+
+Elapsed: 00:00:00.057
+Elapsed: 00:00:00.071
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.031
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

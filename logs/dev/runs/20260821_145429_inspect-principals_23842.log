@@ -1,0 +1,74 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_145429_inspect-principals_23842
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/inspect-principals.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/inspect-principals.sql
+[INFO] SCRIPT_SHA256=7f82921c1c0746d23ac6f97579ffa5554eb7634604fd8843ff02346d447327a4
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_145429
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_145429_inspect-principals_23842.log
+
+[INTENT]
+Purpose: Determine whether the unknown-subject check at 20260821_145335 auto-provisioned a real
+  principal row, and show the current principal list.
+Approach: Read-only query of ROAD_PRINCIPALS and ROAD_PRINCIPAL_ROLES.
+Reason: begin_request auto-provisions when road_config.auto_provision_principals = 'Y', and it
+  does so in an autonomous transaction -- so a verification script that called it with a made-up
+  subject will have committed a principal regardless of the caller's transaction.
+Expected objects: Read-only diagnostic output. No changes.
+Risk: Low. Makes no changes.
+Prior history checked: 20260821_145335 verify-auth0-identity reported the unknown subject as
+  ADMITTED.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 14:54:30 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== principals ===
+
+   [1mPRINCIPAL_ID[m [1mSUBJECT[m                           [1mDISPLAY_NAME[m                      [1mSTATUS[m    [1mCREATED_UTC[m            
+_______________ _________________________________ _________________________________ _________ ______________________ 
+              1 auth0|6a8843653869644410786a7f    Bootstrap Administrator           ACTIVE    2026-08-21 13:52:09    
+              7 auth0|000000000000000000000000    auth0|000000000000000000000000    ACTIVE    2026-08-21 13:53:57    
+
+2 rows selected. 
+
+Elapsed: 00:00:01.033
+=== their roles ===
+
+   [1mPRINCIPAL_ID[m [1mROLE_NAME[m            
+_______________ ____________________ 
+              1 blog.admin           
+              1 road.system_admin    
+              1 user                 
+              7 user                 
+
+4 rows selected. 
+
+Elapsed: 00:00:00.052
+Elapsed: 00:00:00.073
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.413
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

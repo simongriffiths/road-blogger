@@ -1,0 +1,94 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_125413_grant-schema-privileges_19618
+[INFO] ENV=admin
+[INFO] CONNECTION=road_blogger_free_admin
+[INFO] SCRIPT=db/admin/grant-schema-privileges.sql
+[INFO] SCRIPT_PATH=/Users/simon/Projects/road-blogger/db/admin/grant-schema-privileges.sql
+[INFO] SCRIPT_SHA256=f0e62868b38db34aaabac2a1fa7dc8a2b5feaae04fe914623bd6af59b4916a56
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_125413
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/admin/runs/20260821_125413_grant-schema-privileges_19618.log
+
+[INTENT]
+Purpose: Grant the four privileges the ROAD identity and permission model needs and the
+  ROAD Blogger schema does not yet hold.
+Approach: Run from the road_blogger_free_admin connection. Verify the user exists, grant the
+  four privileges, then read them back from DBA_SYS_PRIVS and fail if any is missing.
+Reason: build-plan-01-auth0-adoption.md phase 0a. deploy/create/65_contexts.sql cannot run
+  without CREATE ANY CONTEXT, and 96_assertions.sql cannot run without CREATE ASSERTION, so
+  phase 2 cannot deploy at all until this succeeds.
+Expected objects:
+  No objects created. Four privileges granted to ROAD_BLOGGER_FREE_DEV.
+Risk: Medium. CREATE ANY CONTEXT is genuinely broad -- see the comment on that grant below.
+  Surveyed before granting (logs/admin/runs/20260821_125322_context-survey): this schema shares
+  database GEB0D0F36A9A4B0_QUORATEDB with QUORATE_SCHEMA, ROAD_CAL_SCHEMA and ROAD_KIT_DEV, and
+  all three of those already hold CREATE ANY CONTEXT. This grant therefore sets no new precedent
+  and does not change the database's existing posture.
+  Deliberately does NOT run ALTER USER: road-cal's equivalent script sets a 500M quota, and
+  ROAD_BLOGGER_FREE_DEV was created with QUOTA UNLIMITED. Copying that script wholesale would
+  silently reduce it.
+Prior history checked: db-history holds no prior grant or context work for this project. One
+  related precedent: 20260528_125839 deploy/create/00_full.sql FAILED with ORA-27486
+  insufficient privileges on DBMS_SCHEDULER, so privilege limits here are real and have bitten
+  before.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 12:54:14 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+
+=== ROAD Blogger — Grant Schema Privileges ===
+Run from the road_blogger_free_admin connection, not from the application schema.
+Grants are additive and this script is safe to re-run.
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.444
+
+Grant succeeded.
+
+Elapsed: 00:00:00.047
+
+Grant succeeded.
+
+Elapsed: 00:00:00.043
+
+Grant succeeded.
+
+Elapsed: 00:00:00.039
+
+Grant succeeded.
+
+Elapsed: 00:00:00.474
+
+=== Verification ===
+[OK]   CREATE ANY CONTEXT
+[OK]   DROP ANY CONTEXT
+[OK]   CREATE ASSERTION
+[OK]   CREATE SYNONYM
+[INFO] All four privileges present on ROAD_BLOGGER_FREE_DEV
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.439
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+Elapsed: 00:00:00.481
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

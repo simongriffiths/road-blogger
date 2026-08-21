@@ -1,0 +1,140 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_125322_context-survey_19422
+[INFO] ENV=admin
+[INFO] CONNECTION=road_blogger_free_admin
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/context-survey.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/context-survey.sql
+[INFO] SCRIPT_SHA256=0e01a0d19e014a672b9a97856a8445e2bcb0825f3986071b3dbc00e4a01dae9c
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_125322
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/admin/runs/20260821_125322_context-survey_19422.log
+
+[INTENT]
+Purpose: Establish which application schemas and application contexts already exist on this
+  database, before granting CREATE ANY CONTEXT to the ROAD Blogger schema.
+Approach: Read-only queries against DBA_USERS and DBA_CONTEXT.
+Reason: The pre-grant check showed DB_NAME = GEB0D0F36A9A4B0_QUORATEDB -- this is a shared
+  database, not an isolated instance. CREATE ANY CONTEXT permits altering or dropping contexts
+  owned by other schemas, so the blast radius must be known before it is granted.
+Expected objects:
+  Read-only diagnostic output. No changes.
+Risk: Low. Makes no changes.
+Prior history checked: road-cal and road-kit broke each other via a shared context namespace on
+  one ADB; that incident is recorded in road-cal's 65_contexts.sql.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 12:53:23 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== application schemas on this database ===
+
+[1mUSERNAME[m                 [1mACCOUNT_STATUS[m    
+________________________ _________________ 
+ADBSNMP                  LOCKED            
+ADB_APP_STORE            LOCKED            
+ADMIN                    OPEN              
+DCAT_ADMIN               LOCKED            
+GGADMIN                  LOCKED            
+QUORATE_SCHEMA           OPEN              
+RMAN$CATALOG             OPEN              
+ROAD_BLOGGER_FREE_DEV    OPEN              
+ROAD_CAL_SCHEMA          OPEN              
+ROAD_KIT_DEV             OPEN              
+
+10 rows selected. 
+
+Elapsed: 00:00:00.973
+=== existing application contexts and their owning packages ===
+
+[1mNAMESPACE[m                     [1mSCHEMA[m               [1mPACKAGE[m                          
+_____________________________ ____________________ ________________________________ 
+APEX$SESSION                  APEX_260100          WWV_FLOW_SESSION_CONTEXT         
+ADPINGESTENV                  C##ADP$SERVICE       DBMS_INGEST                      
+LINEAGE_CONTEXT               C##ADP$SERVICE       DBMS_LINEAGE                     
+SHARE_CONTEXT                 C##ADP$SERVICE       DBMS_SHARE_UTIL                  
+A2A_AGENT_ACCESS_CONTEXT$     C##CLOUD$SERVICE     A2A_AGENT_ACCESS_SET_CONTEXT     
+DATA_ACCESS_CONTEXT$          C##CLOUD$SERVICE     DATA_ACCESS_SET_CONTEXT_NE       
+MCP_SERVER_ACCESS_CONTEXT$    C##CLOUD$SERVICE     MCP_SERVER_ACCESS_SET_CONTEXT    
+DR$APPCTX                     CTXSYS               DRIXMD                           
+MAC$FACTOR                    DVSYS                DBMS_MACSEC                      
+SHARD_CTX                     GSMADMIN_INTERNAL    DBMS_GSM_POOLADMIN               
+SHARD_CTX2                    GSMADMIN_INTERNAL    DBMS_GSM_UTILITY                 
+SHARD_CTX5                    GSMADMIN_INTERNAL    DBMS_GSM_CLOUDADMIN              
+LBAC$LABELS                   LBACSYS              LBAC_CACHE                       
+LBAC_CTX                      LBACSYS              LBAC_CACHE                       
+ORA_OLS_SESSION_LABELS        LBACSYS              SA_AUDIT_ADMIN                   
+OPG_CTX                       MDSYS                OPG_CTX                          
+OPG_CTX_SESSION               MDSYS                OPG_CTX_SESSION                  
+SDO_SEM_CTX                   MDSYS                SDO_SEM_CTX                      
+SDO_SEM_CTX_SESSION           MDSYS                SDO_SEM_CTX_SESSION              
+SDO_SEM_HTTP_CTX              MDSYS                SDO_SEM_HTTP_CTX                 
+SDO_SEM_UPDATE_CTX            MDSYS                SDO_SEM_UPDATE_CTX               
+DT_FEATURE_FLAG               ODI_REPO_USER        DT_FEATURE_FLAG_UTIL             
+SPLIT_CURSOR_FUNCTION         ODI_REPO_USER        DT_FEATURE_FLAG_UTIL             
+HTTP$ENV                      ORDS_METADATA        ORDS_SERVICES_INTERNAL           
+ORDS$HTTP                     ORDS_METADATA        ORDS_HTTP                        
+QT_CTX                        QUORATE_SCHEMA       QT_SESSION_PKG                   
+RMAN$CATALOG                  RMAN$CATALOG         DBMS_RCVVPC                      
+ROAD_CTX_PROBE                ROAD_CAL_SCHEMA      ROAD_CTX_PROBE_PKG               
+ROAD_CTX_ROAD_CAL_SCHEMA      ROAD_CAL_SCHEMA      ROAD_CTX_PKG                     
+ROAD_CTX_ROAD_KIT_DEV         ROAD_KIT_DEV         ROAD_CTX_PKG                     
+AUTOSTATSCTX                  SYS                  DBMS_STATS                       
+DBFS_CONTEXT                  SYS                  DBMS_DBFS_CONTENT_ADMIN          
+DBMS_KAFKA$CONTEXT            SYS                  DBMS_KAFKA_UTL                   
+DBMS_KAFKA_INT$CONTEXT        SYS                  DBMS_KAFKA_INT                   
+GLOBAL_AQCLNTDB_CTX           SYS                  DBMS_AQJMS                       
+LSBY_APPLY_CONTEXT            SYS                  DBMS_LOGSTDBY_CONTEXT            
+REGISTRY$CTX                  SYS                  DBMS_REGISTRY_SYS                
+SHARD_CTX3                    SYS                  DBMS_GSM_FIXED                   
+SHARD_CTX4                    SYS                  DBMS_GSM_CURUSER                 
+SQL_EXECUTION_TOKEN           SYS                  DBMS_MFA                         
+
+40 rows selected. 
+
+Elapsed: 00:00:00.542
+=== who already holds CREATE ANY CONTEXT ===
+
+[1mGRANTEE[m                       
+_____________________________ 
+ADMIN                         
+C##CLOUD$SERVICE              
+DATAPUMP_CLOUD_IMP            
+DVSYS                         
+GGADMIN                       
+IMP_FULL_DATABASE             
+ODI_REPO_USER                 
+OML$METADATA                  
+PDB_DBA                       
+QUORATE_SCHEMA                
+RECOVERY_CATALOG_OWNER_VPD    
+ROAD_CAL_SCHEMA               
+ROAD_KIT_DEV                  
+
+13 rows selected. 
+
+Elapsed: 00:00:00.433
+Elapsed: 00:00:00.453
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.039
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

@@ -1,0 +1,98 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_125241_pre-grant-check_19249
+[INFO] ENV=admin
+[INFO] CONNECTION=road_blogger_free_admin
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/pre-grant-check.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/pre-grant-check.sql
+[INFO] SCRIPT_SHA256=a99017b9e8f2d0548cf8842f86d1c3e9b4c0e96df102e774465f420b911224e7
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_125241
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/admin/runs/20260821_125241_pre-grant-check_19249.log
+
+[INTENT]
+Purpose: Record the ROAD Blogger schema's privileges before granting, so the grant can be shown to
+  have changed exactly what was intended.
+Approach: Read-only queries against DBA_USERS and DBA_SYS_PRIVS from the admin connection.
+Reason: build-plan-01 phase 0a. Establishes the before picture and confirms the admin connection
+  really is privileged enough to grant.
+Expected objects:
+  Read-only diagnostic output. No changes.
+Risk: Low. Makes no changes.
+Prior history checked: No prior grant work exists for this project in db-history.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 12:52:41 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== connected as ===
+
+[1mCONNECTED_USER[m    [1mDB_NAME[m                      
+_________________ ____________________________ 
+ADMIN             GEB0D0F36A9A4B0_QUORATEDB    
+
+1 row selected. 
+
+Elapsed: 00:00:00.390
+=== does the schema user exist, and is it open ===
+
+[1mUSERNAME[m                 [1mACCOUNT_STATUS[m    [1mDEFAULT_TABLESPACE[m    
+________________________ _________________ _____________________ 
+ROAD_BLOGGER_FREE_DEV    OPEN              DATA                  
+
+1 row selected. 
+
+Elapsed: 00:00:00.517
+=== current system privileges ===
+
+[1mPRIVILEGE[m              
+______________________ 
+CREATE JOB             
+CREATE MINING MODEL    
+CREATE PROCEDURE       
+CREATE SEQUENCE        
+CREATE SESSION         
+CREATE TABLE           
+CREATE TRIGGER         
+CREATE TYPE            
+CREATE VIEW            
+
+9 rows selected. 
+
+Elapsed: 00:00:00.076
+=== the four this build needs ===
+
+[1mPRIVILEGE[m             [1mSTATUS[m     
+_____________________ __________ 
+CREATE ANY CONTEXT    MISSING    
+CREATE ASSERTION      MISSING    
+CREATE SYNONYM        MISSING    
+DROP ANY CONTEXT      MISSING    
+
+4 rows selected. 
+
+Elapsed: 00:00:00.410
+Elapsed: 00:00:00.429
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.449
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

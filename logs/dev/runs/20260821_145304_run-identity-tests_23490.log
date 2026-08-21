@@ -1,0 +1,72 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_145304_run-identity-tests_23490
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/run-identity-tests.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/run-identity-tests.sql
+[INFO] SCRIPT_SHA256=f3e9298130c88fbd015db39551b69d3d8a5591361995e5875a2f63c0f13eda0b
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_145304
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_145304_run-identity-tests_23490.log
+
+[INTENT]
+Purpose: Run the ported framework test packages against the ROAD Blogger schema.
+Approach: Call error_api_test.run_all and road_ctx_pkg_test.run_all. Both are road-kit's own
+  tests, ported unmodified.
+Reason: build-plan-01-auth0-adoption.md phase 2 verification. These tests are the evidence that
+  the identity model works here exactly as it does in road-kit -- which is the claim this whole
+  exercise exists to prove. Running them unmodified is the point: an edited test proves nothing.
+Expected objects: No changes. The tests roll back to savepoints.
+Risk: Low. The tests manage their own transactions and restore any config they alter.
+Prior history checked: no prior test run exists for these packages in this project.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 14:53:05 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== error_api_test ===
+PASS test_handle_known_validation
+PASS test_handle_known_agenda_locked
+PASS test_handle_known_not_found
+PASS test_handle_known_conflict
+PASS test_handle_known_forbidden
+PASS test_handle_known_unmapped_escalates
+PASS test_handle_unknown
+error_api_test: 7 passed, 0 failed
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.932
+=== road_ctx_pkg_test ===
+[PASS] road_ctx_pkg_test: 13 tests
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:01.022
+Elapsed: 00:00:01.041
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.057
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

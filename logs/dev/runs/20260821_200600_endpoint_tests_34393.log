@@ -1,0 +1,26 @@
+[INFO] Starting endpoint tests
+[TEST] Configured key address belongs to the Auth0 tenant under test
+[PASS] key address is on dev-w22pb5hyqzah8s5o.uk.auth0.com
+[TEST] Key document is reachable
+[PASS] HTTP 200
+[TEST] Key document contains a signing key
+[PASS] Body contains expected fragment
+[TEST] Key document offers RS256
+[PASS] Body contains expected fragment
+[TEST] Configured issuer matches the tenant
+[PASS] issuer is https://dev-w22pb5hyqzah8s5o.uk.auth0.com/ (with the trailing slash)
+[INFO] auth-conformance: authentication-spec-v1.md section 12
+[TEST] s12: protected endpoint without token
+[PASS] HTTP 401
+[TEST] s12: protected endpoint with valid token
+[PASS] HTTP 200
+[TEST] s12: malformed token
+[PASS] HTTP 401
+[TEST] s12: valid structure, bad signature
+[PASS] HTTP 401
+[SKIP] s12: wrong audience - ROAD_WRONG_AUDIENCE not set
+[SKIP]   Create a throwaway Auth0 API and set it. See planning/auth0-manual-setup.md s10.
+[SKIP] s12: wrong issuer - not testable within a single Auth0 tenant (documented gap)
+[TEST] s12: valid token missing the required scope
+[FAIL] Expected HTTP 401, got HTTP 200
+[FAIL] Response: {"roles":[{"role_name":"blog.admin","display_name":"Blog Administrator","description":"Holds every ROAD Blogger operation, including the irreversible subscriber erase. Granted to the bootstrap administrator at deploy time; granted to anyone else deliberately, through the administration screens.","is_reserved":"N","permissions":["blog.reports.read","blog.subscriber.erase","blog.subscriber.read"]},{"role_name":"blog.viewer","display_name":"Blog Viewer","description":"May read the reports and nothing else.","is_reserved":"N","permissions":["blog.reports.read"]},{"role_name":"road.system_admin","display_name":"System Administrator","description":"Defines roles and permissions, and grants anything. Holds no application permissions by default -- rule 2 forbids hierarchy, so this role is not implicitly privileged in an application.","is_reserved":"Y","permissions":["road.permission.define","road.role.compose","road.role.define","road.role.grant","road.role.revoke"]},{"role_name":"road.user_admin","display_name":"User Administrator","description":"Grants and revokes roles. Cannot invent them, and cannot grant road.system_admin -- that separation is the entire point of the two-tier split.","is_reserved":"Y","permissions":["road.role.grant","road.role.revoke"]},{"role_name":"user","display_name":"User","description":"Default role for a new principal. Deliberately unreserved: it gates nothing the framework enforces, so an application may rename, redefine or delete it.","is_reserved":"N","permissions":["session.read"]}]}

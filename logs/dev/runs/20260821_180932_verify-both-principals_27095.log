@@ -1,0 +1,79 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_180932_verify-both-principals_27095
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/verify-both-principals.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/verify-both-principals.sql
+[INFO] SCRIPT_SHA256=1b3cde5f9a0a6befa3729c64e79f3b8d745bcc688d15b824178acb8864d303fc
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_180932
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_180932_verify-both-principals_27095.log
+
+[INTENT]
+Purpose: Confirm both seeded principals resolve through road_ctx_pkg, and that the ordinary user
+  holds session.read and no application permission.
+Approach: begin_request for each real subject, check permissions, end_request. Safe to run now:
+  auto_provision_principals is N, so no call here can create a principal -- unlike the run at
+  20260821_145335, which did exactly that under Y.
+Reason: build-plan-01-auth0-adoption.md phase 3. Proves the ADMIN/ordinary split is real in the
+  database, not only in the Auth0 token.
+Expected objects: No changes. Session context set and cleared.
+Risk: Low. Writes nothing.
+Prior history checked: 20260821_150119 seeded principal 8; auto-provision set to N at
+  20260821_145947.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 18:09:33 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+[OK  ] ADMIN    -> principal 1
+         session.read            held
+         blog.reports.read       held
+         blog.subscriber.read    held
+         blog.subscriber.erase   held
+         road.role.grant         held
+
+[OK  ] ORDINARY -> principal 8
+         session.read            held
+         blog.reports.read       -
+         blog.subscriber.read    -
+         blog.subscriber.erase   -
+         road.role.grant         -
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.154
+=== an unseeded subject must now be REFUSED (auto-provision is N) ===
+[OK  ] unseeded subject -> refused
+[OK  ] principal count unchanged: 2 -> 2
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.325
+Elapsed: 00:00:00.341
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.041
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

@@ -1,0 +1,58 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_195955_origins_34161
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/origins.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/origins.sql
+[INFO] SCRIPT_SHA256=44aa14cb78d2259dfc114223e0d7495e3d95143e52ab8b97ada45b41f3ae9ea5
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_195955
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_195955_origins_34161.log
+
+[INTENT]
+Purpose: Read the analytics CORS origin allowlist, to determine whether the analytics endpoint
+  test failure is pre-existing configuration or something the auth work caused.
+Approach: Read-only select from APP_CONFIG.
+Reason: POST /analytics/pageview returned 403 in run 20260821_195851. The module refuses a
+  non-allowlisted Origin itself, independently of ORDS privileges.
+Expected objects: Read-only diagnostic output. No changes.
+Risk: Low. Makes no changes.
+Prior history checked: no endpoint test run since 20260601 in db-history.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 19:59:55 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+
+[1mCONFIG_KEY[m         [1mCONFIG_VALUE[m                                                                        
+__________________ ___________________________________________________________________________________ 
+ALLOWED_ORIGINS    ["https://GEB0D0F36A9A4B0-QUORATEDB.adb.uk-cardiff-1.oraclecloudapps.com","https    
+
+1 row selected. 
+
+Elapsed: 00:00:00.308
+Elapsed: 00:00:00.328
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.041
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

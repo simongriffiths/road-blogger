@@ -1,0 +1,67 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_180406_module.create_26507
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=api/modules/session/module.create.sql
+[INFO] SCRIPT_PATH=/Users/simon/Projects/road-blogger/api/modules/session/module.create.sql
+[INFO] SCRIPT_SHA256=a7b0b6e7c1ea099dcb0f5502c430cc2d2a5bffe2f2fecf368cf88da4747c8a21
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_180406
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_180406_module.create_26507.log
+
+[INTENT]
+Purpose: Deploy the protected /session/me/ endpoint, which reports the signed-in principal's
+  identity, roles and effective permissions.
+Approach: Ported from road-kit/api/modules/session/module.create.sql with three changes: the
+  module is named 'session' rather than 'hello_api.session', the base path is /session/ rather
+  than /api/v1/session/, and road-kit's ords.enable_schema call is removed.
+Reason: build-plan-01-auth0-adoption.md phase 3. This is the endpoint that proves identity
+  travels from Auth0 through ORDS into ROAD_PRINCIPALS, and the one phase 6's React session
+  context reads.
+Expected objects:
+  ORDS module 'session' with one template, me/
+Risk: Medium. Recreates the module, so the endpoint 404s briefly during the run. Nothing else
+  depends on it yet.
+  ords.enable_schema is deliberately ABSENT: db-history records two 00_full failures with
+  ORA-20049 "Cannot alter the url mapping while the schema is enabled" (20260529_122219,
+  20260601_120600). The schema is already enabled as roadblogdev by the bootstrap script.
+Prior history checked: phase 1's privilege work (20260821_143606) and phase 2's package deploys
+  reviewed; no prior session module exists for this project.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 18:04:07 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.337
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.088
+Elapsed: 00:00:00.104
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.039
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

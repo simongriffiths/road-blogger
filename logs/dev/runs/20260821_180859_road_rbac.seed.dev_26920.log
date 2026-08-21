@@ -1,0 +1,249 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_180859_road_rbac.seed.dev_26920
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=db/config/road_rbac.seed.dev.sql
+[INFO] SCRIPT_PATH=/Users/simon/Projects/road-blogger/db/config/road_rbac.seed.dev.sql
+[INFO] SCRIPT_SHA256=512367fdc6474e5333424e48504b7112c42f900d5018c0a112b127a66e287793
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_180859
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_180859_road_rbac.seed.dev_26920.log
+
+[INTENT]
+Purpose: Seed the ROAD identity model -- framework roles and permissions, ROAD Blogger's own
+  roles and permissions, and the bootstrap administrator principal.
+Approach: Ported from road-kit/deploy/create/95_data.sql and extended with a ROAD Blogger block.
+  Every insert is guarded by NOT EXISTS so a re-deploy never undoes an operator's changes.
+Reason: build-plan-01-auth0-adoption.md phase 2. Without a seeded principal the bootstrap
+  administrator cannot sign in, and without roles there is nothing for the ADMIN to grant.
+Expected objects:
+  ROAD_CONFIG rows, ROAD_ROLES rows, ROAD_PERMISSIONS rows, ROAD_ROLE_PERMISSIONS rows,
+  one ROAD_PRINCIPALS row for the bootstrap administrator and its role grants
+Risk: Medium. DEV VALUES. bootstrap_admin_subject below is a specific Auth0 user in the
+  development tenant; running this against another environment would seed the wrong
+  administrator. Named .dev.sql for that reason, matching app_config.seed.dev.sql.
+Prior history checked: no prior identity seed exists for this project. road-kit's equivalent has
+  run successfully in road_kit_dev on this same database.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 18:08:59 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== deploy ROAD identity seed data ===
+
+Session altered.
+
+Elapsed: 00:00:00.044
+--- road_config --
+
+0 rows inserted.
+
+Elapsed: 00:00:00.043
+
+0 rows inserted.
+
+Elapsed: 00:00:00.041
+
+0 rows inserted.
+
+Elapsed: 00:00:00.073
+
+1 row inserted.
+
+Elapsed: 00:00:00.046
+--- road_roles --
+
+0 rows inserted.
+
+Elapsed: 00:00:00.072
+
+0 rows inserted.
+
+Elapsed: 00:00:00.079
+
+0 rows inserted.
+
+Elapsed: 00:00:00.079
+--- road_permissions --
+
+0 rows inserted.
+
+Elapsed: 00:00:00.075
+
+0 rows inserted.
+
+Elapsed: 00:00:00.078
+
+0 rows inserted.
+
+Elapsed: 00:00:00.078
+
+0 rows inserted.
+
+Elapsed: 00:00:00.071
+
+0 rows inserted.
+
+Elapsed: 00:00:00.078
+--- mark existing permissions reserved (patch 07 migration) --
+
+0 rows updated.
+
+Elapsed: 00:00:00.135
+--- road_role_permissions --
+
+0 rows inserted.
+
+Elapsed: 00:00:00.047
+
+0 rows inserted.
+
+Elapsed: 00:00:00.044
+
+0 rows inserted.
+
+Elapsed: 00:00:00.043
+
+0 rows inserted.
+
+Elapsed: 00:00:00.044
+
+0 rows inserted.
+
+Elapsed: 00:00:00.047
+
+0 rows inserted.
+
+Elapsed: 00:00:00.047
+
+0 rows inserted.
+
+Elapsed: 00:00:00.051
+--- bootstrap administrator --
+[INFO] 1 principal(s) already hold road.system_admin - no grant made
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.086
+
+Commit complete.
+
+Elapsed: 00:00:00.039
+--- ROAD Blogger roles --
+
+0 rows inserted.
+
+Elapsed: 00:00:00.048
+--- ROAD Blogger permissions --
+
+0 rows inserted.
+
+Elapsed: 00:00:00.060
+--- ROAD Blogger role composition --
+
+0 rows inserted.
+
+Elapsed: 00:00:00.045
+
+0 rows inserted.
+
+Elapsed: 00:00:00.059
+--- ROAD Blogger bootstrap administrator --
+[INFO] blog.admin held by principal 1
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.049
+
+Commit complete.
+
+Elapsed: 00:00:00.036
+--- ROAD Blogger ordinary user --
+[INFO] Created ordinary principal 8 for auth0|6a88431171baa901b09663fb
+[INFO] Ordinary principal 8 holds default role: user
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.067
+
+Commit complete.
+
+Elapsed: 00:00:00.038
+--- seeded state --
+
+[1mROLE_NAME[m            [1mIS_RESERVED[m    
+____________________ ______________ 
+blog.admin           N              
+road.system_admin    Y              
+road.user_admin      Y              
+user                 N              
+
+4 rows selected. 
+
+Elapsed: 00:00:00.285
+
+[1mROLE_NAME[m            [1mPERMISSION_NAME[m           
+____________________ _________________________ 
+blog.admin           blog.reports.read         
+blog.admin           blog.subscriber.erase     
+blog.admin           blog.subscriber.read      
+road.system_admin    road.permission.define    
+road.system_admin    road.role.compose         
+road.system_admin    road.role.define          
+road.system_admin    road.role.grant           
+road.system_admin    road.role.revoke          
+road.user_admin      road.role.grant           
+road.user_admin      road.role.revoke          
+user                 session.read              
+
+11 rows selected. 
+
+Elapsed: 00:00:00.042
+
+[1mCONFIG_KEY[m                   [1mCONFIG_VALUE[m                      
+____________________________ _________________________________ 
+auto_provision_principals    N                                 
+blog.viewer_subject          auth0|6a88431171baa901b09663fb    
+bootstrap_admin_subject      auth0|6a8843653869644410786a7f    
+default_principal_role       user                              
+
+4 rows selected. 
+
+Elapsed: 00:00:00.052
+
+   [1mPRINCIPAL_ID[m [1mSUBJECT[m                           [1mDISPLAY_NAME[m               [1mROLES[m                                  
+_______________ _________________________________ __________________________ ______________________________________ 
+              1 auth0|6a8843653869644410786a7f    Bootstrap Administrator    blog.admin, road.system_admin, user    
+              8 auth0|6a88431171baa901b09663fb    Ordinary User              user                                   
+
+2 rows selected. 
+
+Elapsed: 00:00:00.055
+Elapsed: 00:00:00.074
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.039
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

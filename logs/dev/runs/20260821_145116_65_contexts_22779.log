@@ -1,0 +1,54 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_145116_65_contexts_22779
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=deploy/create/65_contexts.sql
+[INFO] SCRIPT_PATH=/Users/simon/Projects/road-blogger/deploy/create/65_contexts.sql
+[INFO] SCRIPT_SHA256=3b792426e8e421f74da695a48ba48aaae04721e43920d0d71d036867eccd765a
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_145116
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_145116_65_contexts_22779.log
+
+[INTENT]
+
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 14:51:16 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== deploy application contexts ===
+[INFO] Context ROAD_CTX_ROAD_BLOGGER_FREE_DEV created for road_ctx_pkg
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.427
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.468
+Elapsed: 00:00:00.487
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.044
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

@@ -1,0 +1,102 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_181336_run-admin-api-tests_28350
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/run-admin-api-tests.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/run-admin-api-tests.sql
+[INFO] SCRIPT_SHA256=efe0b61de73be5b3013df0d84354558d1b141dc33010ceb001ceb318f118fee8
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_181336
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_181336_run-admin-api-tests_28350.log
+
+[INTENT]
+Purpose: Run road-kit's road_admin_api_test suite, unmodified, against ROAD Blogger.
+Approach: Call road_admin_api_test.run_all.
+Reason: build-plan-01-auth0-adoption.md phase 4 verification. The suite exercises grant, revoke,
+  define, compose and the reserved-role guards. Running it unedited is the point.
+Expected objects: No permanent changes -- the suite manages its own transactions and rolls back
+  to savepoints. Any principal or role it creates is its own and is cleaned up.
+Risk: Medium. It writes to the identity tables during the run. Verified afterwards that only
+  principals 1 and 8 remain.
+Prior history checked: error_api_test and road_ctx_pkg_test both ran green at 20260821_145304.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 18:13:37 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== road_admin_api_test ===
+PASS test_user_admin_cannot_grant_reserved
+PASS test_system_admin_can_grant_reserved
+PASS test_granted_by_ignores_request_body
+PASS test_grant_is_idempotent
+PASS test_define_role_rejects_road_namespace
+PASS test_user_admin_cannot_define_roles
+PASS test_unauthenticated_denied
+PASS test_grant_all_app_permissions_is_explicit
+PASS test_get_principals_requires_permission
+PASS test_get_principals_search
+PASS test_get_principals_paging
+PASS test_attach_reserved_permission_refused
+PASS test_attach_to_reserved_role_refused
+PASS test_composition_takes_effect_on_next_request
+PASS test_attached_by_ignores_request_body
+PASS test_attach_detach_idempotent
+PASS test_compose_denied_without_permission
+PASS test_assertion_permits_ordinary_session_attach
+PASS test_assertion_refuses_reserved_session_attach
+PASS test_assertion_refuses_flip_under_session_attach
+PASS test_assertion_permits_reserved_deploy_attach
+PASS test_cannot_revoke_last_system_admin
+road_admin_api_test: 22 passed, 0 failed
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:01.837
+=== principals after the run (expect only 1 and 8) ===
+
+   [1mPRINCIPAL_ID[m [1mSUBJECT[m                           [1mDISPLAY_NAME[m               
+_______________ _________________________________ __________________________ 
+              1 auth0|6a8843653869644410786a7f    Bootstrap Administrator    
+              8 auth0|6a88431171baa901b09663fb    Ordinary User              
+
+2 rows selected. 
+
+Elapsed: 00:00:00.073
+=== roles after the run (expect the four seeded) ===
+
+[1mROLE_NAME[m            [1mIS_RESERVED[m    
+____________________ ______________ 
+blog.admin           N              
+road.system_admin    Y              
+road.user_admin      Y              
+user                 N              
+
+4 rows selected. 
+
+Elapsed: 00:00:00.055
+Elapsed: 00:00:00.072
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.038
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

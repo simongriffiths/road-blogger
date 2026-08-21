@@ -1,0 +1,90 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_143523_check-privs_21118
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/check-privs.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects-road-blogger/a3526a33-c636-45a3-a6f4-2ec2252e9457/scratchpad/check-privs.sql
+[INFO] SCRIPT_SHA256=97ea1224577fbb0d5f436f3cd79ec33d937ceb56d1cb20f64f8a1a382c5d5438
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_143523
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_143523_check-privs_21118.log
+
+[INTENT]
+Purpose: Confirm the privilege swap survived, and find the correct column names for the ORDS
+  privilege views so the verification query in privileges.create.sql can be fixed.
+Approach: Read-only queries against USER_ORDS_PRIVILEGES and USER_ORDS_PRIVILEGE_MAPPINGS.
+Reason: The run at 20260821_143448 failed on ORA-00904 in its trailing SELECT. The three PL/SQL
+  blocks before it reported success and the define block commits, so the privilege is expected
+  to be present -- but expected is not verified.
+Expected objects:
+  Read-only diagnostic output. No changes.
+Risk: Low. Makes no changes.
+Prior history checked: this is the immediate follow-up to 20260821_143448.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 14:35:24 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== columns available on USER_ORDS_PRIVILEGES ===
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.957
+=== columns available on USER_ORDS_PRIVILEGE_MAPPINGS ===
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.511
+=== privileges that now exist ===
+
+      [1mID[m [1mLABEL[m                                            [1mNAME[m                                                       [1mCOMMENTS[m    [1mCREATED_BY[m               [1mDESCRIPTION[m                                                                                                                                  [1mSCHEMA_ID[m [1mCREATED_ON[m    [1mUPDATED_BY[m               [1mUPDATED_ON[m    
+________ ________________________________________________ __________________________________________________________ ___________ ________________________ _________________________________________________________________________________________________________________________________________ ____________ _____________ ________________________ _____________ 
+       2 Vector database privilege                        oracle.dbtools.auth.privileges.builtin.VecDB                           SYS                      Provides access to vector database resources                                                                                                        10 08-MAR-26     SYS                      08-MAR-26     
+   13504 AI user privilege                                oracle.dbtools.auth.privileges.builtin.AIUser                          SYS                      Provides access to AI user resources                                                                                                                10 05-JUL-26     SYS                      05-JUL-26     
+   13505 AI admin privilege                               oracle.dbtools.auth.privileges.builtin.AIAdmin                         SYS                      Provides access to AI administration resources                                                                                                      10 05-JUL-26     SYS                      05-JUL-26     
+   15263 ROAD Blogger Admin API                           blog.api                                                               ROAD_BLOGGER_FREE_DEV    Protects the ROAD Blogger admin endpoints. The privilege name is also the scope name Auth0 must issue -- ORDS matches the two as text.           12145 21-AUG-26     ROAD_BLOGGER_FREE_DEV    21-AUG-26     
+   12147                                                  oracle.soda.privilege.developer                                        ADMIN                                                                                                                                                                     12145 01-JUN-26     ADMIN                    01-JUN-26     
+   12152 ROAD_BLOGGER_FREE_DEV metadata-catalog access    oracle.dbtools.autorest.privilege.ROAD_BLOGGER_FREE_DEV                ADMIN                    Provides access to the metadata catalog of the objects in the ROAD_BLOGGER_FREE_DEV schema.                                                      12145 01-JUN-26     ADMIN                    01-JUN-26     
+   12155                                                  oracle.dbtools.auth.privileges.builtin.VecDB                           ADMIN                                                                                                                                                                     12145 01-JUN-26     ADMIN                    01-JUN-26     
+       1 RESTful Service Editing                          oracle.dbtools.sqldev                                                  SYS                      Provides access to edit RESTful Service definitions                                                                                                 10 16-APR-24     SYS                      16-APR-24     
+
+8 rows selected. 
+
+Elapsed: 00:00:00.492
+=== patterns they protect ===
+
+   [1mPRIVILEGE_ID[m [1mNAME[m                               [1mPATTERN[m     [1mCREATED_BY[m               [1mCREATED_ON[m    [1mUPDATED_BY[m               [1mUPDATED_ON[m    
+_______________ __________________________________ ___________ ________________________ _____________ ________________________ _____________ 
+          15263 blog.api                           /admin/*    ROAD_BLOGGER_FREE_DEV    21-AUG-26     ROAD_BLOGGER_FREE_DEV    21-AUG-26     
+          12147 oracle.soda.privilege.developer    /soda/*     ADMIN                    01-JUN-26     ADMIN                    01-JUN-26     
+
+2 rows selected. 
+
+Elapsed: 00:00:00.047
+Elapsed: 00:00:00.065
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.036
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

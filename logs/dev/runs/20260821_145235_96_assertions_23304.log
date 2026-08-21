@@ -1,0 +1,52 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_145235_96_assertions_23304
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=deploy/create/96_assertions.sql
+[INFO] SCRIPT_PATH=/Users/simon/Projects/road-blogger/deploy/create/96_assertions.sql
+[INFO] SCRIPT_SHA256=3624f84f2d8d64dedc66fe026d5d2cdcd472a17e24cbc7f11084256c0fcbc306
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_145235
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_145235_96_assertions_23304.log
+
+[INTENT]
+
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 14:52:35 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== composition guard assertions (spec patch 07) ===
+
+Assertion ROAD_RESERVED_COMPOSITION created.
+
+Elapsed: 00:00:00.410
+
+Assertion ROAD_ADMIN_REACHABLE created.
+
+Elapsed: 00:00:00.076
+Elapsed: 00:00:00.091
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.904
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

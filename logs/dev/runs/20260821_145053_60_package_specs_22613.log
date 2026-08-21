@@ -1,0 +1,115 @@
+[INFO] START
+
+[INFO] RUN_ID=20260821_145053_60_package_specs_22613
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=deploy/create/60_package_specs.sql
+[INFO] SCRIPT_PATH=/Users/simon/Projects/road-blogger/deploy/create/60_package_specs.sql
+[INFO] SCRIPT_SHA256=4f2bdfde12171ea5cc0f6b9b3119974197328f626eb69c8a8cb59863a0852e43
+[INFO] GIT_COMMIT=28b09e7
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260821_145053
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260821_145053_60_package_specs_22613.log
+
+[INTENT]
+Purpose: Compile ROAD Blogger package specifications.
+Approach: Execute package specs in explicit dependency order before package bodies.
+Reason: Ensure public PL/SQL contracts are valid before body compilation and API deployment.
+Expected objects:
+  APP_CONFIG, ADMIN_STATUS_API, UI_ASSETS_API, BLOG_ANALYTICS_API, SITE_SEARCH_API, SUB_API, SUB_EMAIL, SUB_NEWSLETTER, SUB_GDPR
+Risk: Medium
+Prior history checked: Previous package-spec stage runs were successful in db-history.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Fri Aug 21 14:50:53 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+=== deploy package specs ===
+
+Package ERROR_API compiled
+
+Elapsed: 00:00:00.905
+Elapsed: 00:00:00.927
+
+Package ERROR_API_TEST compiled
+
+Elapsed: 00:00:00.082
+Elapsed: 00:00:00.098
+
+Package ROAD_CTX_PKG compiled
+
+Elapsed: 00:00:00.429
+Elapsed: 00:00:00.450
+
+Package ROAD_CTX_PKG_TEST compiled
+
+Elapsed: 00:00:00.492
+Elapsed: 00:00:00.513
+
+Package APP_CONFIG_API compiled
+
+Elapsed: 00:00:00.073
+Elapsed: 00:00:00.090
+
+Package ADMIN_STATUS_API compiled
+
+Elapsed: 00:00:00.414
+Elapsed: 00:00:00.434
+
+Package UI_ASSETS_API compiled
+
+Elapsed: 00:00:00.482
+Elapsed: 00:00:00.501
+
+Package BLOG_ANALYTICS_API compiled
+
+Elapsed: 00:00:00.077
+Elapsed: 00:00:00.096
+
+Package SITE_SEARCH_API compiled
+
+Elapsed: 00:00:00.425
+Elapsed: 00:00:00.444
+
+Package SUB_API compiled
+
+Elapsed: 00:00:00.081
+Elapsed: 00:00:00.301
+
+Package SUB_EMAIL compiled
+
+Elapsed: 00:00:00.081
+Elapsed: 00:00:00.099
+
+Package SUB_NEWSLETTER compiled
+
+Elapsed: 00:00:00.420
+Elapsed: 00:00:00.439
+
+Package SUB_GDPR compiled
+
+Elapsed: 00:00:00.073
+Elapsed: 00:00:00.452
+Elapsed: 00:00:00.472
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.466
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END
