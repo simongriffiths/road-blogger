@@ -21,7 +21,14 @@ begin
        'SITE_SEARCH_IMPORT_RUNS',
        'ANALYTICS_EVENTS',
        'UI_ASSETS',
-       'APP_CONFIG'
+       'APP_CONFIG',
+       'ROAD_PRINCIPAL_ROLES',
+       'ROAD_ROLE_PERMISSIONS',
+       'ROAD_PERMISSIONS',
+       'ROAD_ROLES',
+       'ROAD_PRINCIPALS',
+       'ROAD_CONFIG',
+       'ERROR_LOG'
      )
      order by case table_name
        when 'CLICK_EVENTS' then 1
@@ -39,6 +46,13 @@ begin
        when 'ANALYTICS_EVENTS' then 13
        when 'UI_ASSETS' then 14
        when 'APP_CONFIG' then 15
+       when 'ROAD_PRINCIPAL_ROLES' then 16
+       when 'ROAD_ROLE_PERMISSIONS' then 17
+       when 'ROAD_PERMISSIONS' then 18
+       when 'ROAD_ROLES' then 19
+       when 'ROAD_PRINCIPALS' then 20
+       when 'ROAD_CONFIG' then 21
+       when 'ERROR_LOG' then 22
      end
   ) loop
     execute immediate 'drop table ' || dbms_assert.simple_sql_name(t.table_name) || ' cascade constraints purge';

@@ -12,6 +12,17 @@ whenever sqlerror exit sql.sqlcode rollback
 -- END INTENT
 
 prompt === deploy package specs ===
+
+-- ROAD framework packages first: road_ctx_pkg is the trusted setter named in the USING clause of
+-- the application context created by 65_contexts.sql, so its spec must exist before that stage.
+@db/package_specs/error_api.pks
+@db/package_specs/error_api_test.pks
+@db/package_specs/road_ctx_pkg.pks
+@db/package_specs/road_ctx_pkg_test.pks
+@db/package_specs/session_api.pks
+@db/package_specs/road_admin_api.pks
+@db/package_specs/road_admin_api_test.pks
+
 @db/package_specs/app_config.pks
 @db/package_specs/admin_status_api.pks
 @db/package_specs/ui_assets_api.pks

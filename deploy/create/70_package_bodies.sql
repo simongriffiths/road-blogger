@@ -24,6 +24,15 @@ whenever sqlerror exit sql.sqlcode rollback
 -- END INTENT
 
 prompt === deploy package bodies ===
+
+@db/package_bodies/error_api.pkb
+@db/package_bodies/error_api_test.pkb
+@db/package_bodies/road_ctx_pkg.pkb
+@db/package_bodies/road_ctx_pkg_test.pkb
+@db/package_bodies/session_api.pkb
+@db/package_bodies/road_admin_api.pkb
+@db/package_bodies/road_admin_api_test.pkb
+
 @db/package_bodies/app_config.pkb
 @db/package_bodies/admin_status_api.pkb
 @db/package_bodies/ui_assets_api.pkb

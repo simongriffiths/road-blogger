@@ -24,3 +24,9 @@ whenever sqlerror exit sql.sqlcode rollback
 
 prompt === deploy seed data ===
 @db/config/app_config.seed.dev.sql
+
+-- The ROAD identity seed runs AFTER 80_standalone.generated.sql has registered the ORDS JWT
+-- profile, because the bootstrap principal is keyed on the issuer read from that profile. 00_full
+-- already orders the stages that way; running this file alone against a schema with no JWT profile
+-- will refuse rather than seed a principal against a guessed issuer.
+@db/config/road_rbac.seed.dev.sql

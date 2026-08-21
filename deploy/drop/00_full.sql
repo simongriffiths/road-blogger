@@ -27,9 +27,11 @@ whenever sqlerror exit sql.sqlcode rollback
 -- END INTENT
 
 prompt === ROAD Blogger full teardown ===
+@deploy/drop/96_assertions.sql
 @deploy/drop/90_rest.sql
 @deploy/drop/80_standalone.sql
 @deploy/drop/70_package_bodies.sql
+@deploy/drop/65_contexts.sql
 @deploy/drop/60_package_specs.sql
 @deploy/drop/40_views.sql
 @deploy/drop/20_indexes.sql
