@@ -477,3 +477,12 @@ tbody tr:last-child td {
     width: 100%;
   }
 }
+
+/* Account controls in the top bar. Added with the sign-out and switch-account buttons in build
+   plan phase 5 -- without a sign-out control the two-account model cannot be used at all. */
+.topbar-account {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}

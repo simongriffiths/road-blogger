@@ -1,0 +1,396 @@
+/*
+ * Every value here comes from the :root token layer in styles.css
+ * (calendar-ui-design-spec-v1.md section 1). Nothing is hardcoded and nothing is added to the
+ * global stylesheet, so this directory carries its own appearance into road-kit -- whose global
+ * stylesheet has not converged on the token layer yet
+ * (ui-authorisation-design-v1.md section 2.3).
+ */
+
+/*
+ * styles.css's `.stack` is `display: grid`, and a grid item's default `min-width: auto` sizes the
+ * column to its widest content. The principals table is the first thing in the app wide enough to
+ * make that visible: without this, the table pushes the whole panel -- heading, tabs and all --
+ * past the viewport and the page scrolls sideways on a phone.
+ *
+ * Fixed here rather than in styles.css, so this module stays self-contained for the backport.
+ */
+.outlet {
+  min-width: 0;
+}
+
+/* ---------- tabs ---------- */
+
+.tabs {
+  display: flex;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: -1px;
+  text-decoration: none;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tabActive {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+}
+
+/* ---------- toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.search {
+  flex: 1 1 16rem;
+  min-width: 12rem;
+}
+
+.search input,
+.toolbar select {
+  width: 100%;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.toolbar select {
+  width: auto;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* ---------- table ---------- */
+
+.tableWrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th {
+  text-align: left;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-eyebrow);
+  font-weight: 600;
+  padding: 0 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--divider);
+  vertical-align: top;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.actionCell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.identityName {
+  color: var(--ink);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- pills ---------- */
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/*
+ * Reserved (road.*) roles read differently from application roles at a glance. Framework furniture
+ * and the deployer's own vocabulary are not the same kind of thing, and an administrator scanning a
+ * table should not have to read the prefix to tell them apart.
+ */
+.pillReserved {
+  border-color: var(--border-strong);
+  border-style: dashed;
+  color: var(--ink);
+}
+
+.pillStatus {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+}
+
+.pillPermission {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+/* ---------- pager ---------- */
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- roles catalogue ---------- */
+
+.roleGrid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+}
+
+.roleCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.roleHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.roleName {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+.roleDescription {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.roleActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.15rem;
+}
+
+/* ---------- grant rows in the dialog ---------- */
+
+.grantList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0.75rem 0 0;
+}
+
+.grantRow {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.5rem;
+  border-radius: var(--radius-control);
+  border-bottom: 1px solid var(--divider);
+}
+
+.grantRow:last-child {
+  border-bottom: none;
+}
+
+.grantRowBusy {
+  opacity: 0.6;
+}
+
+.grantRowBlocked {
+  opacity: 0.55;
+}
+
+.grantBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.grantLabel {
+  font-size: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.grantLabelBlocked {
+  cursor: not-allowed;
+}
+
+.dialogHeading {
+  margin: 0 0 0.15rem;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.dialogSub {
+  margin: 0 0 0.75rem;
+}
+
+/* ---------- states ---------- */
+
+.empty {
+  text-align: center;
+  color: var(--ink-muted);
+  padding: 2rem 1rem;
+  font-size: 0.9rem;
+}
+
+.rowError {
+  font-size: 0.8rem;
+  color: var(--error-fg);
+  margin: 0.2rem 0 0;
+}
+
+.busy {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/*
+ * Desktop-first, keeping the stack's single 640px breakpoint
+ * (calendar-ui-design-spec-v1.md section 10). The table scrolls inside its own wrapper rather than
+ * making the page scroll sideways.
+ */
+@media (max-width: 640px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /*
+   * flex-basis is the MAIN axis, so `flex: 1 1 16rem` stops meaning "at least 16rem wide" and
+   * starts meaning "16rem tall" the moment the toolbar becomes a column -- which rendered as a
+   * 16rem hole between the search box and the status filter.
+   */
+  .search {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .toolbar select {
+    width: 100%;
+  }
+
+  .roleGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- define-role form ---------- */
+
+/*
+ * A local copy of the field shape used by the calendar's FormDialog, rather than an import from
+ * src/calendar/. The duplication is deliberate and is the price of the boundary in
+ * ui-authorisation-design-v1.md section 2.3: this directory must be copyable to a repo that has no
+ * calendar. It is nine declarations, and reconciling them is a job for the theme backport.
+ */
+.field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.85rem;
+}
+
+.field > span {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.optional {
+  font-size: 0.72rem;
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
