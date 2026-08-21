@@ -46,27 +46,14 @@ END;
 /
 
 -- ------------------------------------------------------------
--- Privilege: protect all /admin/ endpoints
+-- Privilege: moved out to api/modules/admin/privileges.create.sql
+--
+-- It used to be defined here, requiring the ORDS role 'SQL Developer'. That was replaced in
+-- build plan phase 1 by the scope-based privilege blog.api, because an Auth0 token carries no
+-- ORDS roles and the old requirement refused every valid token. Separating the privilege from
+-- the module also matches road-cal's layout, where each module directory carries its own
+-- privileges.create.sql -- see spec-patch-01 section 6.2.
 -- ------------------------------------------------------------
-DECLARE
-    l_roles    OWA.VC_ARR;
-    l_patterns OWA.VC_ARR;
-    l_modules  OWA.VC_ARR;
-BEGIN
-    l_roles(1)    := 'SQL Developer';   -- ORDS built-in role
-    l_patterns(1) := '/admin/*';
-
-    ORDS.DEFINE_PRIVILEGE(
-        p_privilege_name => 'admin.privilege',
-        p_roles          => l_roles,
-        p_patterns       => l_patterns,
-        p_modules        => l_modules,
-        p_label          => 'Admin',
-        p_description    => 'Access to admin endpoints',
-        p_comments       => NULL
-    );
-END;
-/
 
 -- ------------------------------------------------------------
 -- POST /admin/gdpr/erase

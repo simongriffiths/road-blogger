@@ -30,3 +30,13 @@ prompt === deploy ORDS modules ===
 @api/modules/subscriber/module.create.sql
 @api/modules/analytics/module.create.sql
 @api/modules/admin/module.create.sql
+@api/modules/session/module.create.sql
+@api/modules/access/module.create.sql
+
+prompt === deploy ORDS privileges ===
+-- Privileges run after the modules they protect. Order matters on a first deploy: a privilege
+-- pattern matching a module that does not yet exist protects nothing, and the endpoint would be
+-- briefly reachable without a token.
+@api/modules/admin/privileges.create.sql
+@api/modules/session/privileges.create.sql
+@api/modules/access/privileges.create.sql
