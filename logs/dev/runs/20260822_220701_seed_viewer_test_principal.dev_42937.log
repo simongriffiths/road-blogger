@@ -1,0 +1,80 @@
+[INFO] START
+
+[INFO] RUN_ID=20260822_220701_seed_viewer_test_principal.dev_42937
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=db/setup/seed_viewer_test_principal.dev.sql
+[INFO] SCRIPT_PATH=/Users/simon/Projects/road-blogger/db/setup/seed_viewer_test_principal.dev.sql
+[INFO] SCRIPT_SHA256=6ad06d260cf40a8d97224f86bb399ca750b813326eb6ddf973530bc58e35975d
+[INFO] GIT_COMMIT=e2be465
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260822_220701
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260822_220701_seed_viewer_test_principal.dev_42937.log
+
+[INTENT]
+Purpose: Seed a principal for the narrow-scope viewer test application, so the role-separation
+  suite's TEST_TOKEN_NO_ADMIN assertions can establish session context now that phase 9 put a
+  real require_permission check behind /admin/status.
+Approach: Create a ROAD_PRINCIPALS row keyed on the viewer app's client-credentials subject, and
+  grant it blog.viewer and nothing else. Refuses to run outside a development or test schema.
+  Modeled on seed_test_principal.dev.sql, but deliberately narrower: that script grants
+  road.system_admin plus the default role because the full-scope test token needs to reach
+  /access/* and /session/me/; this principal exists only to prove a token holding just
+  blog.reports.read reaches /admin/status and nothing more, so it gets only blog.viewer.
+Reason: planning/handover-2026-08-21.md section 5. Left undone in the phase 9 commit because the
+  viewer application's client id had not been recorded anywhere; Simon supplied it directly:
+  sZppcsuRbznxvOgtQoxBa50nXEEXZY8c (see bin/get-test-token.sh --viewer and
+  ROAD_TEST_VIEWER_CLIENT_ID). Without this row, begin_request finds no principal for that
+  subject and the narrow token gets a 401 from inside the handler -- which reads like phase 9
+  broke scope checking, not like a missing seed row.
+Expected objects:
+  ROAD_PRINCIPALS: one row for the viewer test client
+  ROAD_PRINCIPAL_ROLES: blog.viewer for it, and nothing else
+Risk: Medium. Lower than seed_test_principal.dev.sql -- blog.viewer holds only
+  blog.reports.read, not road.system_admin -- but it is still a standing credential with no
+  expiry and no person attached, hence the same schema guard.
+Prior history checked: seed_test_principal.dev.sql (20260821_195825, principal for the
+  full-scope test client) is the only prior principal-seeding run; no viewer principal exists.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Sat Aug 22 22:07:02 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+
+Session altered.
+
+Elapsed: 00:00:00.043
+=== seed the viewer test principal ===
+Rollback
+  if not exists (select 1 from road_roles where role_name = c_role) then
+         *
+ERROR at line 20:
+ORA-06550: line 20, column 10:
+PLS-00204: function or pseudo-column 'EXISTS' may be used inside a SQL statement only
+ORA-06550: line 20, column 3:
+PL/SQL: Statement ignored
+
+https://docs.oracle.com/error-help/db/ora-06550/
+
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-06550/
+https://docs.oracle.com/error-help/db/pls-00204/
+Elapsed: 00:00:00.111
+Elapsed: 00:00:00.129
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=FAILURE
+SQLCL_EXIT=150
+
+[INFO] SQLCL_EXIT=150
+[INFO] END

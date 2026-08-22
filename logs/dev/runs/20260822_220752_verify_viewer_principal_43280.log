@@ -1,0 +1,54 @@
+[INFO] START
+
+[INFO] RUN_ID=20260822_220752_verify_viewer_principal_43280
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects/bb1c7c11-fdaf-447d-aeb6-2f3b5a13ef7f/scratchpad/verify_viewer_principal.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects/bb1c7c11-fdaf-447d-aeb6-2f3b5a13ef7f/scratchpad/verify_viewer_principal.sql
+[INFO] SCRIPT_SHA256=1e852cdbe4159034971d56eba5e1a2e6433d0b650507fdb82724ca9ca9f13614
+[INFO] GIT_COMMIT=e2be465
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260822_220752
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260822_220752_verify_viewer_principal_43280.log
+
+[INTENT]
+
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Sat Aug 22 22:07:53 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+[OK] session established as principal_id=15
+[OK] has_permission(blog.reports.read) = Y
+[OK] has_permission(blog.subscriber.read) = N
+[OK] has_permission(blog.subscriber.erase) = N
+[OK] has_permission(road.role.grant) = N
+[OK] require_permission(blog.reports.read) did not raise -- /admin/status would return 200
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.365
+Elapsed: 00:00:00.382
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.043
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END
