@@ -38,13 +38,14 @@ Public endpoints must:
 
 Admin endpoints must require authentication.
 
-The final admin auth model is still open. Candidate models:
+The admin auth model (settled 2026-08-22, see `docs/how-authentication-works.md`): Auth0 issues
+the token; ORDS admits it by scope (`blog.api` on `/admin/*`, `road.admin.rw` on `/access/*`); the
+database checks a specific permission per handler (`road_ctx_pkg.require_permission`), managed at
+runtime through the admin screens rather than baked into the token.
 
-- ORDS first-party auth
-- JWT validated by ORDS
-- narrow dev/test scaffold first, then production auth later
-
-No admin endpoint should be publicly accessible without authentication.
+No admin endpoint should be publicly accessible without authentication, and every admin handler
+must call `road_ctx_pkg.begin_request` and hold the specific permission its operation requires —
+`bin/check-handler-coverage.sh` verifies the first of those two, not the second.
 
 ## CORS
 

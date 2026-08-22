@@ -34,7 +34,7 @@ The public website is expected to be hosted by GitHub Pages, Cloudflare Pages, O
 - Review suppression-list erasure semantics. The imported draft stores `[erased]` as the raw email after GDPR erasure, so uniqueness and future suppression checks need a deliberate hash-first design.
 - Review scheduler creation. Imported scheduler jobs are enabled immediately on deploy; that may be too aggressive before SMTP and configuration are verified.
 - Add admin/status visibility for `EMAIL_QUEUE` after the admin API model is decided.
-- Decide whether admin auth will use ORDS first-party auth, JWT, or a narrower dev/test scaffold.
+- Admin auth is decided: Auth0 + ORDS scope + database permission (`docs/how-authentication-works.md`). Replaced ORDS first-party auth in `build-plan-01-auth0-adoption.md`.
 - Design the admin API before expanding the React admin UI.
 - Add semantic search contract tests.
 - Add endpoint tests for `/search`.

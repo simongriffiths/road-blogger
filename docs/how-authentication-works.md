@@ -514,17 +514,17 @@ not about the endpoint being broken), and the full token succeeds.
 
 ## 9. What is not finished
 
-Phases 0–8 of 11 are complete and deployed to `dev`.
+Phases 0–9 of 11 are complete and deployed to `dev`. `bin/check-handler-coverage.sh` passes: all
+14 previously-uncovered admin handlers now call `begin_request` and hold a specific
+`require_permission`, and the accepted gap below is closed — any signed-in person could reach
+`/admin/gdpr/*` before phase 9, because `blog.api` covers all of `/admin/*` and no handler checked
+a finer-grained permission. It now requires `blog.subscriber.read` or `blog.subscriber.erase`.
 
-**Phase 9 — the database check is missing on 14 handlers.** `bin/check-handler-coverage.sh` prints
-the list and currently fails. Three GDPR handlers under `/admin/gdpr/*` need `begin_request` plus a
-`require_permission`. Ten report handlers are ORDS collection feeds — plain SQL with no code around
-them, so there is nowhere to call anything — and have to be converted to PL/SQL first.
-
-**A consequence of that, accepted for now:** any signed-in person can currently reach
-`/admin/gdpr/*`, because `blog.api` covers all of `/admin/*`, ordinary users need it for reports,
-and no handler checks a permission yet. That was accepted on the grounds that the database holds
-test data only. **It must be closed before ROAD Blogger carries a real subscriber.**
+**Phase 10 — documentation, the last of the eleven phases (0–10).** In progress: the specs,
+`docs/open-decisions.md`, `docs/security-and-privacy.md`, `docs/hardening-checklist.md`,
+`docs/next-steps.md`, `README.md` and this file are being brought current with phase 9, and a
+backport note (`planning/backport-note-01-auth0-for-road-kit-road-cal.md`) records what road-kit
+and road-cal would each need to do to make the same move.
 
 **Your ordinary account currently holds `blog.admin`**, granted while testing the admin screens. That
 collapses the two-account separation until it is revoked.

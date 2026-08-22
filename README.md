@@ -92,7 +92,7 @@ Not yet complete:
 - analytics implementation under the revised config/URL model
 - semantic search tables/packages/indexer
 - production CORS/front-door configuration
-- final admin UI/API design
+- admin UI: `RequirePermission` wired into screens (server-side permission checks landed in `build-plan-01-auth0-adoption.md` phase 9; see `docs/how-authentication-works.md`)
 
 The branch currently has local commits that have not been pushed. Do not push unless explicitly requested.
 

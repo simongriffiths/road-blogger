@@ -107,10 +107,11 @@ Current leaning:
 
 ### Admin Auth
 
-Decision:
+Decision (superseded 2026-08-22, see `planning/build-plan-01-auth0-adoption.md`):
 
-- use ORDS First Party Auth for protected admin/status APIs in the MVP
-- defer JWT or custom admin authentication until the admin surface expands beyond read-only operational status
+- Auth0 issues the token and establishes identity; ORDS gates by scope (`blog.api`, `road.admin.rw`); the database gates by permission (`road_ctx_pkg.require_permission`), managed at runtime through the admin screens
+- this replaced ORDS First Party Auth, which required a database account per admin user
+- see `docs/how-authentication-works.md` for the full model
 
 ## Search
 

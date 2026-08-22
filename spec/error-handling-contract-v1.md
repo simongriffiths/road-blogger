@@ -30,7 +30,7 @@ Errors that are anticipated, have a defined cause, and can produce a safe messag
 |---|---|---|
 | 400 | Invalid input or malformed request | Missing required parameter |
 | 401 | Unauthenticated | JWT missing or expired |
-| 403 | Insufficient privilege | User lacks required role |
+| 403 | Insufficient privilege | Authenticated principal lacks a required permission |
 | 404 | Resource not found | Customer id does not exist |
 | 422 | Business rule violation | Cannot cancel a shipped order |
 
@@ -69,6 +69,17 @@ c_err_validation      constant number := -20002;
 c_err_business_rule   constant number := -20003;
 c_err_forbidden       constant number := -20004;
 ```
+
+The codes above are illustrative; each application fixes its own mapping. One code is **not** free
+to vary, because the framework raises it: `road_ctx_pkg.c_forbidden` is **`-20403`**, raised by
+`require_permission` and `require_role`, and every ROAD application must map it to HTTP **403** with
+the `FORBIDDEN` error string. The number is chosen to be mnemonic rather than sequential, so the
+mapping is self-evident at the raise site.
+
+Note the distinction this encodes. **401 is ORDS's**, returned before any PL/SQL runs, for a missing,
+invalid or expired token or a missing scope. **403 is the application's**, and by definition applies
+only to a caller who is already authenticated. A handler must never raise 401 itself — if it is
+running at all, ORDS has already admitted the caller.
 
 Packages raise known errors explicitly:
 

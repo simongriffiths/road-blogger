@@ -90,8 +90,9 @@ Use this before a real public deployment.
 
 ## Admin/Status
 
-- [ ] Admin endpoints require authentication.
-- [ ] Unauthenticated admin requests return 401 or equivalent.
+- [x] Admin endpoints require authentication.
+- [x] Unauthenticated admin requests return 401 or equivalent.
+- [x] Every admin handler requires the specific database permission its operation needs, not just a valid token (`build-plan-01-auth0-adoption.md` phase 9).
 - [ ] Status views expose:
   - [ ] subscriber counts
   - [ ] email queue failures

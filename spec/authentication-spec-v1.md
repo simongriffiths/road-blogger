@@ -4,6 +4,36 @@
 
 ---
 
+## Provenance
+
+*Added 2026-08-17. This spec's source implementations were previously cited as `oauthords/TestCase01`
+and `oauthords/TestCase02`, which do not exist as repositories. Those citations sent readers to a
+dead end and caused a full design cycle to be repeated. The real lineage is below.*
+
+| Artefact | Location | Contains | Does **not** contain |
+|---|---|---|---|
+| **Quorate** | `~/Projects/Quorate` (private) | Auth0 + ORDS JWT profile, ORDS pre-hook, secured application context, VPD policies, user table keyed on `auth0_sub` | — |
+| **auth0-ords-adb-companion** | `~/Projects/auth0-ords-adb-companion` (public) | ORDS JWT profile + privileges, **machine-to-machine only** | end-user identity, session context, VPD |
+| **OATH_Demo** | `~/Projects/OATH_Demo` | blog/tutorial material, the companion repo, and the `ords-authentication` skill (ORDS API reference) | session context, VPD, principals |
+| **road-kit** | `~/Projects/road-kit` | companion-derived JWT validation + a local JWT scaffold added for dev login | session context, VPD, principals |
+| **road-cal** | `~/Projects/road-cal` | inherits road-kit | as above |
+
+**The key fact:** the companion repo is a deliberately minimal blog companion using the
+`client_credentials` grant. It has no end user, therefore no principal, therefore no session context
+or row-level security. road-kit inherited it faithfully — the second half was never in the source.
+`JWT_SCAFFOLD_AUTH_API` and its hardcoded users exist because something had to supply the
+user-facing login that a machine-to-machine reference lacked.
+
+**Consequence for readers of this spec:** sections 9–11 describe the *target* model, much of which
+is implemented in Quorate and not in road-kit. **Copy from Quorate**, specifically
+`Quorate/db/02_schema_ddl.sql`, not from the companion repo. See
+`planning/identity-and-session-context-design.md`.
+
+The `ords-authentication` skill (`skills/ords-authentication/`) is the authoritative reference for
+ORDS privileges, roles, OAuth flows and JWT profile configuration.
+
+---
+
 ## 1. Purpose
 
 This document defines the authentication contract for applications built on this framework. It standardises the application-facing authentication model used by React, ORDS, and testing tooling, while allowing multiple authentication provider profiles behind that contract.
@@ -76,6 +106,23 @@ Protected ROAD endpoints must follow this status model:
 React applications must store the active token in `sessionStorage` through `src/utils/auth.ts` only, as already defined in `react-project-structure-conventions-v1.md`.
 
 `localStorage` must not be used for ROAD access tokens in v1.
+
+**Amendment, ROAD Blogger, 2026-08-22.** The admin application (`blog_admin`) uses
+`localStorage` with rotating refresh tokens instead, so a signed-in session survives a page
+refresh. Recorded per spec-patch-01-auth0-adoption.md §12.1 as a deliberate, conditional
+deviation, not a precedent for relaxing this rule generally.
+
+The deviation rests on one condition: **nothing untrusted executes on the admin origin.** The
+admin page is a closed build with no third-party scripts and no user-authored HTML rendered as
+markup, so there is no XSS surface through which a token sitting in `localStorage` could be
+read by an attacker. If that ever stops being true — a third-party script is added, or any
+user-authored content is rendered unescaped — this deviation must be revisited before the change
+ships, not after.
+
+Refresh-token rotation is what makes the exposure window bounded rather than open-ended: each
+refresh token is used once and replaced, and reuse is detected by Auth0. Without rotation this
+would be a long-lived credential sitting at rest in `localStorage`, which is exactly the risk
+§4.4's rule exists to avoid. See `blog_admin/src/config/auth0.ts` for the implementation.
 
 ### 4.5 Login and Logout Contract
 
@@ -224,7 +271,22 @@ Further application-specific authorisation may exist in PL/SQL, but it must not 
 
 ## 9. Provider Profile: `external_oidc`
 
-This profile is based on the working Auth0 + ORDS companion implementation.
+This profile is based on the working Auth0 + ORDS implementation in **Quorate**, of which
+`auth0-ords-adb-companion` is a published extract. See the Provenance section above.
+
+**Read the two differently.** The companion covers token validation only, for machine-to-machine
+callers. Quorate covers the full end-user path — pre-hook, session context and VPD. For anything
+involving a human user, Quorate is the reference.
+
+**Implemented, 2026-08-22: road-blogger.** ROAD Blogger's admin application runs this profile
+against Auth0, alongside road-kit's full authorisation model (§7) taken whole and unmodified —
+see `~/Projects/road-blogger/planning/build-plan-01-auth0-adoption.md` and
+`~/Projects/road-blogger/docs/how-authentication-works.md`. This is the first ROAD application to
+run `external_oidc` rather than `ords_local_jwt_scaffold`, and demonstrates that road-kit's
+authorisation model works unchanged behind either provider profile. road-kit and road-cal
+themselves remain on `ords_local_jwt_scaffold`; see
+`~/Projects/road-blogger/planning/backport-note-01-auth0-for-road-kit-road-cal.md` for what their
+own move to this profile would involve.
 
 ### 9.1 Flow Summary
 
@@ -272,7 +334,13 @@ These must surface according to Section 4.3. In the v1 ORDS-first profile, missi
 
 ## 10. Provider Profile: `ords_oauth`
 
-This profile is based on the working ORDS-native OAuth prototype in `oauthords/TestCase01`.
+This profile is based on ORDS-native OAuth. See the Provenance section above; the previously cited
+`oauthords/TestCase01` does not exist. The authoritative reference is
+`skills/ords-authentication/references/ords-authentication.md`.
+
+**Note on end users:** ORDS first-party authentication maps ORDS users to **database accounts**.
+This profile is therefore suitable for service-to-service clients, and unsuitable as an end-user
+identity source unless a database user is provisioned per application user.
 
 ### 10.1 Flow Summary
 
@@ -307,7 +375,10 @@ The source prototype uses older `OAUTH` package examples. New ROAD documentation
 
 ## 11. Provider Profile: `ords_local_jwt_scaffold`
 
-This profile is based on the working JWT scaffold prototype in `oauthords/TestCase02`.
+This profile is the local JWT scaffold added to road-kit to provide a dev login. See the Provenance
+section above; the previously cited `oauthords/TestCase02` does not exist, and this profile is not
+derived from Quorate — it was written to fill the end-user gap left by the machine-to-machine
+companion implementation.
 
 ### 11.1 Intended Usage
 
@@ -357,6 +428,16 @@ Minimum required tests:
 | Expired token | 401 |
 | Wrong issuer or audience | 401 |
 | Missing required scope / privilege | 401 in the v1 ORDS-first profile |
+| Authenticated principal lacking a required permission | **403** |
+
+The last row is the boundary that matters and is easy to get wrong. Everything above it is ORDS
+rejecting the caller before any PL/SQL runs. The 403 case is the opposite: the token is valid, the
+scope is present, ORDS has admitted the request, and the application denies it. Added by spec patch
+06 §6.4, which makes what §2.5 described as a hypothetical into the default path — `road_ctx`
+enforces per-function permissions that a `scope` claim cannot express.
+
+Without this row a permission failure surfaces as a 500, or as a 401 that misreports the cause as
+an authentication problem and sends the user back to a login page that will not help them.
 
 Where the provider supports key rotation or JWKS refresh behaviour, additional tests should verify that behaviour explicitly.
 
