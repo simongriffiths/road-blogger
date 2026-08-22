@@ -1,0 +1,119 @@
+[INFO] START
+
+[INFO] RUN_ID=20260822_204805_module.create_41141
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=api/modules/admin/module.create.sql
+[INFO] SCRIPT_PATH=/Users/simon/Projects/road-blogger/api/modules/admin/module.create.sql
+[INFO] SCRIPT_SHA256=b9fe4e1c310e532872c68340a5804de2c71f626d31a2fa2ad34b5829620d3824
+[INFO] GIT_COMMIT=16aa0b0
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260822_204805
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260822_204805_module.create_41141.log
+
+[INTENT]
+Purpose: Recreate protected admin ORDS endpoints with range-aware analytics reports.
+Approach: Keep existing endpoint names and add optional days, source_context, and limit query binds to analytics report SQL.
+Reason: Let the admin UI report top pages, referrers, countries, and sessions for a chosen date range without adding new tables.
+Expected objects:
+  admin ORDS module
+  admin.privilege
+Risk: Low
+Prior history checked: Admin/status, analytics, ORDS 90_rest, and ORDS_HANDLERS_MD_CK history reviewed in db-history.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Sat Aug 22 20:48:06 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.409
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.075
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.074
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.045
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.042
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.043
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.050
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.046
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.080
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.057
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.090
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.060
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.052
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.044
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.044
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.053
+
+Commit complete.
+
+Elapsed: 00:00:00.043
+GDPR admin endpoints published.
+Elapsed: 00:00:00.080
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.122
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END

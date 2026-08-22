@@ -1,0 +1,159 @@
+[INFO] START
+
+[INFO] RUN_ID=20260822_205129_verify_phase9_41750
+[INFO] ENV=dev
+[INFO] CONNECTION=road_blogger_free_dev
+[INFO] SCRIPT=/private/tmp/claude-501/-Users-simon-Projects/bb1c7c11-fdaf-447d-aeb6-2f3b5a13ef7f/scratchpad/verify_phase9.sql
+[INFO] SCRIPT_PATH=/private/tmp/claude-501/-Users-simon-Projects/bb1c7c11-fdaf-447d-aeb6-2f3b5a13ef7f/scratchpad/verify_phase9.sql
+[INFO] SCRIPT_SHA256=a0cd451f33b10d81528e49cfb26b254f21d109a1559c6fb4ee9bbad074d98ae7
+[INFO] GIT_COMMIT=16aa0b0
+[INFO] GIT_DIRTY=true
+[INFO] LOG_LEVEL=normal
+[INFO] TIMESTAMP=20260822_205129
+[INFO] LOG_FILE=/Users/simon/Projects/road-blogger/logs/dev/runs/20260822_205129_verify_phase9_41750.log
+
+[INTENT]
+Purpose: Verify the phase-9 hand-built JSON in api/modules/admin/module.create.sql actually
+  compiles and runs against real data, since ORDS.DEFINE_HANDLER only registers source text --
+  it doesn't compile an anonymous PL/SQL block until the URL is first hit, and no Auth0 client
+  secret is available this session to hit it that way.
+Approach: Establish a session as principal 1 (auth0|6a8843653869644410786a7f, holds blog.admin
+  -> blog.reports.read) via road_ctx_pkg.begin_request, then re-run the query/JSON-building
+  logic of all 10 new report handlers plus the status handler's permission check, with :days /
+  :limit / :source_context replaced by literal PL/SQL variables (ORDS's request-parameter bind
+  mechanism doesn't exist outside an ORDS request, so this substitutes fixed test values
+  instead -- the query text itself is unchanged from module.create.sql).
+Reason: build-plan-01-auth0-adoption.md phase 9.
+Expected objects: none created or changed. Read-only.
+Risk: Low. SELECTs only, no DML, no commit needed. road_ctx_pkg.begin_request only sets
+  session-local context, cleared at session end.
+Prior history checked: first run of this script.
+[END INTENT]
+
+[ACTION]
+
+SQLcl: Release 26.1 Production on Sat Aug 22 20:51:30 2026
+
+Copyright (c) 1982, 2026, Oracle.  All rights reserved.
+
+Connected to:
+Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+
+[OK] session established as principal_id=1
+[OK] has_permission(blog.reports.read) = Y
+[OK] has_permission(blog.subscriber.read) = Y
+[OK] has_permission(blog.subscriber.erase) = Y
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.311
+=== status ===
+[OK] status_json length=483
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.124
+=== reports/analytics/daily ===
+[OK] daily: {"items":[{"view_date_utc":"2026-08-06","view_count":10},{"view_date_utc":"2026-07-30","view_count":48},{"view_date_utc":"2026-07-24","view_count":16},{"view_date_utc":"2026-08-04","view_count":15},{"view_date_utc":"2026-08-18","view_count":11},{"view_date_utc":"2026-08-09","view_count":5},{"view_da
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.158
+=== reports/search/status ===
+[OK] search/status: {"items":[{"status":"STALE","page_count":7,"chunk_count":8,"embedded_chunk_count":8,"oldest_indexed_at_utc":"2026-06-01T17:28:45Z","newest_indexed_at_utc":"2026-06-01T19:09:15Z"},{"status":"PUBLISHED","page_count":10,"chunk_count":12,"embedded_chunk_count":12,"oldest_indexed_at_utc":"2026-06-01T19:1
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.073
+=== reports/analytics/top-pages ===
+[OK] top-pages: {"items":[{"page_path":"/","latest_title":"Blogul Elvirei","view_count":143,"last_view_ts_utc":"2026-08-21T20:05:43Z"},{"page_path":"/2026/07/28/guardian-of-business-state/","latest_title":"The Guardian of Business State — Why the Database Must Own the Write Path | Simon Griffiths","view_count":22,"
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.081
+=== reports/analytics/source-pages ===
+[OK] source-pages: {"items":[{"source_context":"https://simongriffiths.io","page_path":"/","latest_title":"Simon Griffiths","view_count":110,"last_view_ts_utc":"2026-08-21T15:20:33Z"},{"source_context":"https://elvirasjournal.io","page_path":"/","latest_title":"Blogul Elvirei","view_count":29,"last_view_ts_utc":"2026-
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.073
+=== reports/analytics/sessions ===
+[OK] sessions: {"items":[{"source_context":"https://GEB0D0F36A9A4B0-QUORATEDB.adb.uk-cardiff-1.oraclecloudapps.com","session_id":"endpoint-session-1","session_started_at":"2026-06-01T00:00:00.000Z","pageview_count":2,"distinct_page_count":1,"max_session_page_seq":1,"first_event_ts_utc":"2026-08-21T19:15:41Z","last
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.089
+=== reports/analytics/referrers ===
+[OK] referrers: {"items":[{"referrer":"(direct)","view_count":262,"last_view_ts_utc":"2026-08-22T19:48:31Z"},{"referrer":"https://simongriffiths.io/","view_count":34,"last_view_ts_utc":"2026-08-20T17:10:00Z"},{"referrer":"https://www.linkedin.com/","view_count":22,"last_view_ts_utc":"2026-08-22T18:42:01Z"},{"referr
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.073
+=== reports/analytics/countries ===
+[OK] countries: {"items":[{"country_code":"XX","view_count":403,"last_view_ts_utc":"2026-08-22T19:48:31Z"}]}
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.074
+=== reports/email-queue/summary ===
+[OK] email-queue/summary: {"items":[]}
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.078
+=== reports/subscribers/summary ===
+[OK] subscribers/summary: {"items":[]}
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.050
+=== reports/subscribers/growth ===
+[OK] subscribers/growth: {"items":[]}
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.067
+=== GDPR permission checks (no data mutation - erase not exercised) ===
+[OK] blog.subscriber.read granted to principal 1
+[OK] blog.subscriber.erase granted to principal 1
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.049
+=== forbidden case: require_permission raises -20403 for a permission the principal lacks ===
+[OK] require_permission on a role.grant-only permission -> status 403, body {"error":"FORBIDDEN","message":"Permission required: road.nonexistent.test.permission","ora_code":"ORA-20403"}
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.049
+=== done ===
+Elapsed: 00:00:00.086
+[INFO] USER_ERRORS_CHECK
+
+
+0 rows selected. 
+
+Elapsed: 00:00:00.043
+Disconnected from Oracle AI Database 26ai Enterprise Edition Release 23.26.3.2.0 - Production
+Version 23.26.3.2.0
+[OUTCOME]
+STATUS=SUCCESS
+SQLCL_EXIT=0
+
+[INFO] SQLCL_EXIT=0
+[INFO] END
