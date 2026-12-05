@@ -11,3 +11,8 @@ config/local.env
 test-results/
 .model-cache/
 models/*.onnx
+
+# sql-runner's run logs (logs/) and their SQLite index (.codex/) stay on this machine,
+# as sql-runner's README asks. They are not committed.
+logs/
+.codex/

@@ -1,6 +1,0 @@
-[INFO] START
-[INFO] ENV=dev
-[INFO] CONNECTION=road_blogger_free_dev
-[INFO] SCRIPT=tmp_subscribe_diagnostic.sql
-[INFO] LOG_LEVEL=debug
-[INFO] TIMESTAMP=20260601_223723
