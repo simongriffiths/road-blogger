@@ -29,6 +29,8 @@ prompt === deploy tables ===
 -- ROAD Blogger application tables
 @db/tables/app_config.sql
 @db/tables/ui_assets.create.sql
+-- One-time upload tokens for the deploy upload route (file-upload spec section 7.4).
+@db/tables/road_deploy_tokens.create.sql
 @db/tables/analytics_events.sql
 @db/tables/site_search_import_runs.sql
 @db/tables/site_pages.sql

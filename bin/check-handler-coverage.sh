@@ -30,7 +30,9 @@ MODULES_DIR="${PROJECT_ROOT}/api/modules"
 #
 # road-kit's list names health and auth; ROAD Blogger has neither. It never installed the JWT
 # scaffold, so there is no login endpoint to exempt -- Auth0 does that -- and no health module.
-PUBLIC_MODULES=("ui" "subscriber" "analytics" "tracker")
+#   deploy -- the deploy upload route (file-upload spec 7.4): used by deploy scripts, not people;
+#             a one-time token minted through SQLcl is the credential, and it writes only UI_ASSETS
+PUBLIC_MODULES=("ui" "subscriber" "analytics" "tracker" "deploy")
 
 usage() {
   cat >&2 <<'EOF'

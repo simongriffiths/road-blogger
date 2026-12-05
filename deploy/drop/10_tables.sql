@@ -59,3 +59,4 @@ begin
   end loop;
 end;
 /
+@db/tables/road_deploy_tokens.drop.sql

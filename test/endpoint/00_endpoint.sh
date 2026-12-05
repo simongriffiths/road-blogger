@@ -16,4 +16,5 @@ bash test/endpoint/analytics.endpoint.sh
 bash test/endpoint/search.endpoint.sh
 bash test/endpoint/tracker.endpoint.sh
 bash test/endpoint/admin.endpoint.sh
+bash test/endpoint/deploy-upload.endpoint.sh
 echo "[INFO] Endpoint tests complete"
